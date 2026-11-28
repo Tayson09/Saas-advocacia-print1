@@ -21,10 +21,11 @@ export const authenticate: RequestHandler = (
   }
 
   try {
-    const { userId, officeId } = verifyAccessToken(token);
+    const { userId, officeId, role } = verifyAccessToken(token);
 
     res.locals.userId = userId;
     res.locals.officeId = officeId;
+    res.locals.role = role;
 
     return next();
   } catch (error) {

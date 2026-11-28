@@ -39,6 +39,7 @@ export function generateAccessToken(user: UserPayloadData): string {
 export function verifyAccessToken(token: string): {
   userId: string;
   officeId: string;
+  role: "LAWYER" | "SECRETARY" | "ADMIN";
 } {
   let decoded: string | jwt.JwtPayload;
 
@@ -49,7 +50,7 @@ export function verifyAccessToken(token: string): {
       audience: JWT_AUDIENCE,
     });
   } catch (error) {
-     console.error("JWT verification error:", error);
+    console.error("JWT verification error:", error);
     if (error instanceof jwt.TokenExpiredError) {
       throw new AccessTokenExpired();
     }
@@ -67,6 +68,7 @@ export function verifyAccessToken(token: string): {
   return {
     userId: decoded.sub,
     officeId: decoded.officeId,
+    role: decoded.role as "LAWYER" | "SECRETARY" | "ADMIN",
   };
 }
 

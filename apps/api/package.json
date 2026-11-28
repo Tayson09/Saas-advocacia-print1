@@ -14,7 +14,9 @@
     "db:create": "prisma migrate dev",
     "db:create:only": "prisma migrate dev --create-only",
     "db:studio": "prisma studio",
-    "db:reset": "tsx --env-file=.env prisma/reset.ts"
+    "db:reset": "tsx --env-file=.env prisma/reset.ts",
+    "db:psql": "tsx --env-file=.env src/config/psql.ts"
+
   },
   "keywords": [],
   "author": "",

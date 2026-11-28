@@ -7,6 +7,10 @@ export const DocumentController = {
   async create(req: Request, res: Response) {
     const input = req.body as CreateDocumentInput;
 
+    console.log("Role:", res.locals.role);
+console.log("User:", res.locals.userId);
+console.log("Office:", res.locals.officeId);
+
     const document = await DocumentService.create({
       input,
       file: req.file,
