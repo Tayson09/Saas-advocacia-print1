@@ -12,7 +12,7 @@ export const StorageService = {
         "EMPTY_FILE",
       );
     }
-    
+
     const { data, error } = await supabase.storage
       .from(env.SUPABASE_BUCKET_NAME)
       .upload(filePath, file, {
@@ -28,5 +28,19 @@ export const StorageService = {
       );
     }
     return data;
+  },
+
+  async remove(filePath: string) {
+    const { error } = await supabase.storage
+      .from(env.SUPABASE_BUCKET_NAME)
+      .remove([filePath]);
+
+    if (error) {
+      throw new AppError(
+        `Erro ao remover arquivo: ${error.message}`,
+        StatusCodes.BAD_GATEWAY,
+        "STORAGE_DELETE_ERROR",
+      );
+    }
   },
 };
