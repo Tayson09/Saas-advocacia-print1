@@ -77,4 +77,13 @@ export const ClientRepository = {
       },
     });
   },
+
+  async findById(id: string, officeId: string, db: DbClient = defaultDb) {
+    return db.client.findFirst({
+      where: {
+        id,
+        officeId,
+      },
+    });
+  },
 };
