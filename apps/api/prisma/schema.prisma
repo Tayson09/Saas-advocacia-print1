@@ -44,6 +44,8 @@ model User {
   refreshTokens            RefreshToken[]
   office                   Office                @relation(fields: [officeId], references: [id], onDelete: Restrict)
   auditLogs                AuditLog[]
+  createdClients           Client[]              @relation("ClientCreator")
+  responsibleClients       Client[]              @relation("ClientResponsibleLawyer")
   createdAt                DateTime              @default(now()) @map("created_at")
   updatedAt                DateTime              @updatedAt @map("updated_at")
 
@@ -172,15 +174,19 @@ model Client {
   email    String?
   phone    String?
 
+  createdById         String @map("created_by_id") @db.Uuid
+  responsibleLawyerId String @map("responsible_lawyer_id") @db.Uuid
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  office         Office            @relation(fields: [officeId], references: [id], onDelete: Restrict)
-  individualData IndividualClient?
-  companyData    CompanyClient?
-
-  addresses ClientAddress[]
-  documents Document[]
+  createdBy         User              @relation("ClientCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  responsibleLawyer User              @relation("ClientResponsibleLawyer", fields: [responsibleLawyerId], references: [id], onDelete: Restrict)
+  individualData    IndividualClient?
+  companyData       CompanyClient?
+  office            Office            @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  addresses         ClientAddress[]
+  documents         Document[]
 
   @@unique([officeId, document])
   @@index([officeId])

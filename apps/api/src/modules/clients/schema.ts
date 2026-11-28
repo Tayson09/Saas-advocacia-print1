@@ -145,6 +145,8 @@ const clientAddressSchema = z.strictObject({
 const commonClientFields = {
   name: z.string().trim().min(1, "O nome é obrigatório."),
 
+  responsibleLawyerId: z.uuid("Informe um advogado responsável válido."),
+
   email: z
     .email("Informe um email válido.")
     .optional()

@@ -1,11 +1,11 @@
 import "multer";
 import { randomUUID } from "node:crypto";
-import { extname } from "node:path";
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helpers/errors/app-error.js";
 import { ClientRepository } from "../clients/repository.js";
 import { DocumentRepository } from "./document.repository.js";
 import { StorageService } from "../storage/storage.service.js";
+import { linkRepository } from "../lawyer-secretary-links/lawyer-secretary-links.repository.js";
 import { CreateDocumentInput } from "./document.schema.js";
 
 const allowedMimeTypes: Record<string, string> = {
@@ -26,16 +26,7 @@ export const DocumentService = {
   async create(data: CreateDocumentServiceInput) {
     const { input, file, officeId, uploadedById, role } = data;
 
-    // 1. Verifica a permissão do usuário.
-    if (role === "SECRETARY") {
-      throw new AppError(
-        "Você não tem permissão para enviar documentos.",
-        StatusCodes.FORBIDDEN,
-        "DOCUMENT_UPLOAD_FORBIDDEN",
-      );
-    }
-
-    // 2. Verifica se o arquivo foi enviado.
+    // 1. Verifica se o arquivo foi enviado.
     if (!file) {
       throw new AppError(
         "Nenhum arquivo foi enviado.",
@@ -44,7 +35,7 @@ export const DocumentService = {
       );
     }
 
-    // 3. Verifica o tipo do arquivo.
+    // 2. Verifica o tipo do arquivo.
     const extension = allowedMimeTypes[file.mimetype];
 
     if (!extension) {
@@ -55,7 +46,7 @@ export const DocumentService = {
       );
     }
 
-    // 4. Verifica se o cliente pertence ao escritório.
+    // 3. Verifica se o cliente pertence ao escritório.
     const client = await ClientRepository.findById(input.clientId, officeId);
 
     if (!client) {
@@ -64,6 +55,27 @@ export const DocumentService = {
         StatusCodes.NOT_FOUND,
         "CLIENT_NOT_FOUND",
       );
+    }
+
+    // 4. Verifica se a secretária possui vínculo ativo
+    // com o advogado responsável pelo cliente.
+    if (role === "SECRETARY") {
+      const today = new Date();
+      today.setUTCHours(0, 0, 0, 0);
+
+      const activeLink = await linkRepository.hasActiveLink(
+        uploadedById,
+        client.responsibleLawyerId,
+        today,
+      );
+
+      if (!activeLink) {
+        throw new AppError(
+          "Você não tem permissão para enviar documentos para este cliente.",
+          StatusCodes.FORBIDDEN,
+          "DOCUMENT_UPLOAD_FORBIDDEN",
+        );
+      }
     }
 
     // 5. Gera um caminho único para o arquivo no Storage.

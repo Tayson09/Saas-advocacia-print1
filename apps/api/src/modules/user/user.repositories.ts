@@ -2,24 +2,24 @@ import { DbClient, defaultDb } from "../../lib/db.js";
 import type { UserRole } from "../../generated/prisma/enums.js";
 
 export type CreateUserData = {
-name: string;
-email: string;
-role: UserRole;
-passwordHash: string;
-officeId: string;
-passwordSetupCompletedAt?: Date | null;
-isActive?: boolean;
+  name: string;
+  email: string;
+  role: UserRole;
+  passwordHash: string;
+  officeId: string;
+  passwordSetupCompletedAt?: Date | null;
+  isActive?: boolean;
 };
 
 const publicUserSelect = {
-id: true,
-name: true,
-email: true,
-role: true,
-isActive: true,
-officeId: true,
-passwordSetupCompletedAt: true,
-createdAt: true,
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  isActive: true,
+  officeId: true,
+  passwordSetupCompletedAt: true,
+  createdAt: true,
 } as const;
 
 export const userRepository = {
@@ -52,8 +52,8 @@ export const userRepository = {
     return db.user.findUnique({
       where: { email },
       select: {
-      id: true,
-      email: true,
+        id: true,
+        email: true,
       },
     });
   },
@@ -71,7 +71,10 @@ export const userRepository = {
   },
 
   findPasswordSetupByHash(tokenHash: string, db: DbClient = defaultDb) {
-    return db.passwordSetupToken.findUnique({ where: { tokenHash }, include: { user: true } });
+    return db.passwordSetupToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
   },
 
   consumePasswordSetupToken(id: string, db: DbClient = defaultDb) {
@@ -79,7 +82,7 @@ export const userRepository = {
       where: {
         id,
         usedAt: null,
-        expiresAt: {gt: new Date()},
+        expiresAt: { gt: new Date() },
       },
       data: {
         usedAt: new Date(),
@@ -89,7 +92,7 @@ export const userRepository = {
 
   createPasswordResetToken(
     data: { userId: string; tokenHash: string; expiresAt: Date },
-    db: DbClient = defaultDb
+    db: DbClient = defaultDb,
   ) {
     return db.passwordResetToken.create({ data });
   },
@@ -103,7 +106,10 @@ export const userRepository = {
   },
 
   findPasswordResetByHash(tokenHash: string, db: DbClient = defaultDb) {
-    return db.passwordResetToken.findUnique({ where: { tokenHash }, include: { user: true } });
+    return db.passwordResetToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
   },
 
   consumePasswordResetToken(id: string, db: DbClient = defaultDb) {
@@ -117,5 +123,35 @@ export const userRepository = {
         usedAt: new Date(),
       },
     });
-  }
+  },
+
+  findActiveById(id: string, officeId: string, db: DbClient = defaultDb) {
+    return db.user.findFirst({
+      where: {
+        id,
+        officeId,
+        isActive: true,
+      },
+      select: {
+        id: true,
+        role: true,
+      },
+    });
+  },
+
+  findActiveLawyerById(id: string, officeId: string, db: DbClient = defaultDb) {
+    return db.user.findFirst({
+      where: {
+        id,
+        officeId,
+        isActive: true,
+        role: {
+          in: ["LAWYER", "ADMIN"],
+        },
+      },
+      select: {
+        id: true,
+      },
+    });
+  },
 };

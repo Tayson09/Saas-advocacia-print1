@@ -5,10 +5,15 @@ export const ClientRepository = {
   async create(
     input: CreateClientInput,
     officeId: string,
+    createdById: string,
     db: DbClient = defaultDb,
   ) {
     const commonData = {
       officeId,
+      createdById,
+
+      responsibleLawyerId: input.responsibleLawyerId,
+
       type: input.type,
       name: input.name,
       document: input.document,

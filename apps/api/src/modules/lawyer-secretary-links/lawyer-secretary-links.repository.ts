@@ -90,4 +90,29 @@ export const linkRepository = {
 
     return count;
   },
+
+  hasActiveLink(
+    secretaryId: string,
+    lawyerId: string,
+    today: Date,
+    db: DbClient = defaultDb,
+  ) {
+    return db.lawyerSecretaryLink.findFirst({
+      where: {
+        secretaryId,
+        lawyerId,
+
+        startDate: {
+          lte: today,
+        },
+
+        OR: [{ endDate: null }, { endDate: { gte: today } }],
+
+        canceledAt: null,
+      },
+      select: {
+        id: true,
+      },
+    });
+  },
 };
