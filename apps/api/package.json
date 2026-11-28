@@ -6,6 +6,7 @@
   "scripts": {
     "test": "vitest",
     "test:run": "vitest run",
+    "run:file": "tsx --env-file=.env",
     "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
@@ -23,6 +24,7 @@
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "@scalar/express-api-reference": "^0.10.35",
+    "@supabase/supabase-js": "^2.119.2",
     "argon2": "^0.45.1",
     "cors": "^2.8.6",
     "dotenv": "^18.0.7",
