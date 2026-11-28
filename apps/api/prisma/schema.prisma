@@ -13,6 +13,19 @@ enum UserRole {
   SECRETARY
 }
 
+enum DocumentType {
+  CONTRACT
+  POWER_OF_ATTORNEY
+  IDENTITY_DOCUMENT
+  PROOF_OF_ADDRESS
+  PROOF_OF_INCOME
+  EVIDENCE
+  PETITION
+  LEGAL_OPINION
+  COURT_DECISION
+  OTHER
+}
+
 model User {
   id                       String                @id @default(uuid()) @db.Uuid
   officeId                 String                @map("office_id") @db.Uuid
@@ -24,6 +37,7 @@ model User {
   lawyerLinks              LawyerSecretaryLink[] @relation("LawyerLinks")
   secretaryLinks           LawyerSecretaryLink[] @relation("SecretaryLinks")
   cancellationLinks        LawyerSecretaryLink[] @relation("CancellationLinks")
+  uploadedDocuments        Document[]            @relation("DocumentUploader")
   passwordSetupCompletedAt DateTime?             @map("password_setup_completed_at")
   passwordSetupTokens      PasswordSetupToken[]
   passwordResetTokens      PasswordResetToken[]
@@ -139,8 +153,9 @@ model Office {
   name      String
   tradeName String? @map("trade_name")
 
-  clients Client[]
-  users   User[]
+  clients   Client[]
+  users     User[]
+  documents Document[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -163,7 +178,9 @@ model Client {
   office         Office            @relation(fields: [officeId], references: [id], onDelete: Restrict)
   individualData IndividualClient?
   companyData    CompanyClient?
-  addresses      ClientAddress[]
+
+  addresses ClientAddress[]
+  documents Document[]
 
   @@unique([officeId, document])
   @@index([officeId])
@@ -216,4 +233,33 @@ model ClientAddress {
 
   @@index([clientId])
   @@map("client_addresses")
+}
+
+model Document {
+  id String @id @default(uuid()) @db.Uuid
+
+  officeId     String @map("office_id") @db.Uuid
+  uploadedById String @map("uploaded_by_id") @db.Uuid
+  clientId     String @map("client_id") @db.Uuid
+
+  type         DocumentType
+  originalName String       @map("original_name")
+  storageKey   String?      @map("storage_key")
+  mimeType     String       @map("mime_type")
+  size         BigInt
+  checksum     String?
+
+  deletedAt DateTime? @map("deleted_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  office     Office @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  uploadedBy User   @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  client     Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  @@index([officeId])
+  @@index([uploadedById])
+  @@index([clientId])
+  @@map("documents")
 }
