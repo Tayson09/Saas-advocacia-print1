@@ -10,7 +10,14 @@ export const documentSchemas = {
       })
       .default(DocumentType.OTHER),
   }),
+  clientIdParam: z.object({
+    clientId: z.uuid({ error: "ID do cliente inválido" }),
+  }),
+  documentIdParam: z.object({
+    id: z.uuid({ error: "ID do documento inválido" }),
+  }),
 };
 
-
 export type CreateDocumentInput = z.infer<typeof documentSchemas.create>;
+export type ClientIdParamInput = z.infer<typeof documentSchemas.clientIdParam>;
+export type DocumentIdParamInput = z.infer<typeof documentSchemas.documentIdParam>;

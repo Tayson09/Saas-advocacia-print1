@@ -1,15 +1,11 @@
 import { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { DocumentService } from "./document.service.js";
-import { CreateDocumentInput } from "./document.schema.js";
+import { CreateDocumentInput, ClientIdParamInput } from "./document.schema.js";
 
 export const DocumentController = {
   async create(req: Request, res: Response) {
     const input = req.body as CreateDocumentInput;
-
-    console.log("Role:", res.locals.role);
-console.log("User:", res.locals.userId);
-console.log("Office:", res.locals.officeId);
 
     const document = await DocumentService.create({
       input,
@@ -23,5 +19,18 @@ console.log("Office:", res.locals.officeId);
       message: "Documento cadastrado com sucesso.",
       data: document,
     });
+  },
+
+  async listByClient(req: Request, res: Response) {
+    const { clientId } = req.params as ClientIdParamInput;
+
+    const documents = await DocumentService.listByClient({
+      clientId,
+      officeId: res.locals.officeId,
+      userId: res.locals.userId,
+      role: res.locals.role,
+    });
+
+    return res.status(StatusCodes.OK).json({ documents });
   },
 };

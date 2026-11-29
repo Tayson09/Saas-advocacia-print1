@@ -16,4 +16,11 @@ router.post(
   DocumentController.create,
 );
 
+router.get(
+  "/:clientId",
+  authenticate,
+  validate({ params: documentSchemas.clientIdParam}),
+  DocumentController.listByClient
+);
+
 export default router;
