@@ -7,6 +7,8 @@ import { DocumentRepository } from "./document.repository.js";
 import { StorageService } from "../storage/storage.service.js";
 import { linkRepository } from "../lawyer-secretary-links/lawyer-secretary-links.repository.js";
 import { CreateDocumentInput } from "./document.schema.js";
+import { UserRole } from "../../generated/prisma/enums.js";
+import { Client } from "../../generated/prisma/client.js";
 
 const allowedMimeTypes: Record<string, string> = {
   "application/pdf": ".pdf",
@@ -19,7 +21,36 @@ interface CreateDocumentServiceInput {
   file?: Express.Multer.File;
   officeId: string;
   uploadedById: string;
-  role: "ADMIN" | "LAWYER" | "SECRETARY";
+  role: UserRole;
+}
+
+async function authorizeLawyer(userId: string, client: Client) {
+  if (client.responsibleLawyerId !== userId) {
+    throw new AppError(
+      "Você não tem permissão para acessar os documentos deste cliente.",
+      StatusCodes.FORBIDDEN,
+      "DOCUMENT_ACCESS_FORBIDDEN",
+    );
+  }
+}
+
+async function authorizeSecretary(userId: string, client: Client) {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  const activeLink = await linkRepository.hasActiveLink(
+    userId,
+    client.responsibleLawyerId,
+    today,
+  );
+
+  if (!activeLink) {
+    throw new AppError(
+      "Você não tem permissão para acessar os documentos deste cliente.",
+      StatusCodes.FORBIDDEN,
+      "DOCUMENT_ACCESS_FORBIDDEN",
+    );
+  }
 }
 
 export const DocumentService = {
@@ -59,23 +90,12 @@ export const DocumentService = {
 
     // 4. Verifica se a secretária possui vínculo ativo
     // com o advogado responsável pelo cliente.
+    if (role === "LAWYER") {
+     await authorizeLawyer(uploadedById, client);
+    }
+
     if (role === "SECRETARY") {
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-
-      const activeLink = await linkRepository.hasActiveLink(
-        uploadedById,
-        client.responsibleLawyerId,
-        today,
-      );
-
-      if (!activeLink) {
-        throw new AppError(
-          "Você não tem permissão para enviar documentos para este cliente.",
-          StatusCodes.FORBIDDEN,
-          "DOCUMENT_UPLOAD_FORBIDDEN",
-        );
-      }
+      await authorizeSecretary(uploadedById, client);
     }
 
     // 5. Gera um caminho único para o arquivo no Storage.
@@ -117,5 +137,43 @@ export const DocumentService = {
 
       throw error;
     }
+  },
+
+  async listByClient(data: {
+    clientId: string;
+    officeId: string;
+    userId: string;
+    role: UserRole;
+  }) {
+    const { clientId, officeId, userId, role } = data;
+
+    // 1. Verifica se o cliente existe no escritório.
+    const client = await ClientRepository.findById(clientId, officeId);
+
+    if (!client) {
+      throw new AppError(
+        "Cliente não encontrado.",
+        StatusCodes.NOT_FOUND,
+        "CLIENT_NOT_FOUND",
+      );
+    }
+
+    // 2. Verifica as permissões de acesso ao cliente.
+    if (role === "LAWYER") {
+     await authorizeLawyer(userId, client);
+    }
+
+    if (role === "SECRETARY") {
+      await authorizeSecretary(userId, client);
+    }
+
+    // 3. Busca os documentos do cliente.
+    const documents = await DocumentRepository.findByClient(clientId, officeId);
+
+    // 4. Converte BigInt para string, pois JSON não serializa BigInt.
+    return documents.map((document) => ({
+      ...document,
+      size: document.size.toString(),
+    }));
   },
 };
