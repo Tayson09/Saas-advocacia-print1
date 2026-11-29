@@ -50,4 +50,17 @@ export const DocumentController = {
 
     return res.status(StatusCodes.OK).json(result);
   },
+
+  async remove(req: Request, res: Response) {
+    const { documentId } = req.params as DocumentIdParamInput;
+
+    const result = await DocumentService.remove({
+      documentId,
+      officeId: res.locals.officeId,
+      userId: res.locals.userId,
+      role: res.locals.role,
+    });
+
+    return res.status(StatusCodes.OK).json(result);
+  },
 };

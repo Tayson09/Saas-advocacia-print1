@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { authenticate } from "../../middlewares/authenticate.js";
-import { requireAdmin } from "../../middlewares/requireAdmin.js";
 import { validate } from "../../middlewares/validate.js";
 import { documentSchemas } from "./document.schema.js";
 import { DocumentController } from "./document.controller.js";
@@ -28,6 +27,13 @@ router.get(
   authenticate,
   validate({ params: documentSchemas.documentIdParam }),
   DocumentController.getDownloadUrl,
+);
+
+router.delete(
+  "/:documentId/remove",
+  authenticate,
+  validate({ params: documentSchemas.documentIdParam }),
+  DocumentController.remove,
 );
 
 export default router;

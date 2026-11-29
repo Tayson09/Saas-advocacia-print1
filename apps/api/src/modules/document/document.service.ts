@@ -53,6 +53,56 @@ async function authorizeSecretary(userId: string, client: Client) {
   }
 }
 
+async function getDocumentOrThrow(documentId: string, officeId: string) {
+  const document = await DocumentRepository.findById(documentId, officeId);
+
+  if (!document) {
+    throw new AppError(
+      "Documento não encontrado.",
+      StatusCodes.NOT_FOUND,
+      "DOCUMENT_NOT_FOUND",
+    );
+  }
+
+  return document;
+}
+
+function authorizeDocumentDeletion(
+  role: UserRole,
+  userId: string,
+  client: Client,
+) {
+  if (role === "SECRETARY") {
+    throw new AppError(
+      "Você não tem permissão para excluir documentos.",
+      StatusCodes.FORBIDDEN,
+      "DOCUMENT_DELETE_FORBIDDEN",
+    );
+  }
+
+  if (role === "LAWYER" && client.responsibleLawyerId !== userId) {
+    throw new AppError(
+      "Você não tem permissão para excluir documentos deste cliente.",
+      StatusCodes.FORBIDDEN,
+      "DOCUMENT_DELETE_FORBIDDEN",
+    );
+  }
+}
+
+async function getClientOrThrow(clientId: string, officeId: string) {
+  const client = await ClientRepository.findById(clientId, officeId);
+
+  if (!client) {
+    throw new AppError(
+      "Cliente não encontrado.",
+      StatusCodes.NOT_FOUND,
+      "CLIENT_NOT_FOUND",
+    );
+  }
+
+  return client;
+}
+
 export const DocumentService = {
   async create(data: CreateDocumentServiceInput) {
     const { input, file, officeId, uploadedById, role } = data;
@@ -78,15 +128,7 @@ export const DocumentService = {
     }
 
     // 3. Verifica se o cliente pertence ao escritório.
-    const client = await ClientRepository.findById(input.clientId, officeId);
-
-    if (!client) {
-      throw new AppError(
-        "Cliente não encontrado.",
-        StatusCodes.NOT_FOUND,
-        "CLIENT_NOT_FOUND",
-      );
-    }
+    const client = await getClientOrThrow(input.clientId, officeId);
 
     // 4. Verifica se a secretária possui vínculo ativo
     // com o advogado responsável pelo cliente.
@@ -148,15 +190,7 @@ export const DocumentService = {
     const { clientId, officeId, userId, role } = data;
 
     // 1. Verifica se o cliente existe no escritório.
-    const client = await ClientRepository.findById(clientId, officeId);
-
-    if (!client) {
-      throw new AppError(
-        "Cliente não encontrado.",
-        StatusCodes.NOT_FOUND,
-        "CLIENT_NOT_FOUND",
-      );
-    }
+    const client = await getClientOrThrow(clientId, officeId);
 
     // 2. Verifica as permissões de acesso ao cliente.
     if (role === "LAWYER") {
@@ -186,26 +220,10 @@ export const DocumentService = {
     const { documentId, officeId, userId, role } = data;
 
     // 1. Busca o documento no escritório.
-    const document = await DocumentRepository.findById(documentId, officeId);
-
-    if (!document) {
-      throw new AppError(
-        "Documento não encontrado.",
-        StatusCodes.NOT_FOUND,
-        "DOCUMENT_NOT_FOUND",
-      );
-    }
+    const document = await getDocumentOrThrow(documentId, officeId);
 
     // 2. Busca o cliente associado ao documento.
-    const client = await ClientRepository.findById(document.clientId, officeId);
-
-    if (!client) {
-      throw new AppError(
-        "Cliente não encontrado.",
-        StatusCodes.NOT_FOUND,
-        "CLIENT_NOT_FOUND",
-      );
-    }
+    const client = await getClientOrThrow(document.clientId, officeId);
 
     // 3. Verifica as permissões de acesso ao cliente.
     if (role === "LAWYER") {
@@ -233,6 +251,58 @@ export const DocumentService = {
       originalName: document.originalName,
       mimeType: document.mimeType,
       size: document.size.toString(),
+    };
+  },
+
+  async remove(data: {
+    documentId: string;
+    officeId: string;
+    userId: string;
+    role: UserRole;
+  }) {
+    const { documentId, officeId, userId, role } = data;
+
+    // 1. Busca o documento no escritório.
+    const document = await getDocumentOrThrow(documentId, officeId);
+
+    // 3. Busca o cliente associado ao documento.
+    const client = await getClientOrThrow(document.clientId, officeId);
+
+    // 4. Verifica as permissões de exclusão.
+    authorizeDocumentDeletion(role, userId, client);
+
+    // 5. Marca o documento como excluído no banco.
+    const deleted = await DocumentRepository.softDelete(documentId, officeId);
+
+    if (deleted.count === 0) {
+      throw new AppError(
+        "Documento não encontrado.",
+        StatusCodes.NOT_FOUND,
+        "DOCUMENT_NOT_FOUND",
+      );
+    }
+
+    // 6. Remove o arquivo do Supabase.
+    if (document.storageKey) {
+      try {
+        await StorageService.remove(document.storageKey);
+      } catch (error) {
+        // 7. Se a remoção falhar, tenta restaurar o registro.
+        try {
+          await DocumentRepository.restore(documentId, officeId);
+        } catch (restoreError) {
+          console.error(
+            "Não foi possível restaurar o documento após falha na remoção do Storage:",
+            restoreError,
+          );
+        }
+
+        throw error;
+      }
+    }
+
+    return {
+      message: "Documento excluído com sucesso.",
     };
   },
 };

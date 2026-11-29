@@ -55,4 +55,29 @@ export const DocumentRepository = {
       },
     });
   },
+
+  async softDelete(id: string, officeId: string, db: DbClient = defaultDb) {
+    return db.document.updateMany({
+      where: {
+        id,
+        officeId,
+        deletedAt: null,
+      },
+      data: {
+        deletedAt: new Date(),
+      },
+    });
+  },
+
+  async restore(id: string, officeId: string, db: DbClient = defaultDb) {
+    return db.document.updateMany({
+      where: {
+        id,
+        officeId,
+      },
+      data: {
+        deletedAt: null,
+      },
+    });
+  },
 };
