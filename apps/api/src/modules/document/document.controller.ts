@@ -1,7 +1,11 @@
 import { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { DocumentService } from "./document.service.js";
-import { CreateDocumentInput, ClientIdParamInput } from "./document.schema.js";
+import {
+  CreateDocumentInput,
+  ClientIdParamInput,
+  DocumentIdParamInput,
+} from "./document.schema.js";
 
 export const DocumentController = {
   async create(req: Request, res: Response) {
@@ -32,5 +36,18 @@ export const DocumentController = {
     });
 
     return res.status(StatusCodes.OK).json({ documents });
+  },
+
+  async getDownloadUrl(req: Request, res: Response) {
+    const { documentId } = req.params as DocumentIdParamInput;
+
+    const result = await DocumentService.getDownloadUrl({
+      documentId,
+      officeId: res.locals.officeId,
+      userId: res.locals.userId,
+      role: res.locals.role,
+    });
+
+    return res.status(StatusCodes.OK).json(result);
   },
 };

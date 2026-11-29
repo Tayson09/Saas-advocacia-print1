@@ -14,7 +14,7 @@ export const documentSchemas = {
     clientId: z.uuid({ error: "ID do cliente inválido" }),
   }),
   documentIdParam: z.object({
-    id: z.uuid({ error: "ID do documento inválido" }),
+    documentId: z.uuid({ error: "ID do documento inválido" }),
   }),
 };
 

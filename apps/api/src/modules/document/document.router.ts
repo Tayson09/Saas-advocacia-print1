@@ -19,8 +19,15 @@ router.post(
 router.get(
   "/:clientId",
   authenticate,
-  validate({ params: documentSchemas.clientIdParam}),
-  DocumentController.listByClient
+  validate({ params: documentSchemas.clientIdParam }),
+  DocumentController.listByClient,
+);
+
+router.get(
+  "/:documentId/download",
+  authenticate,
+  validate({ params: documentSchemas.documentIdParam }),
+  DocumentController.getDownloadUrl,
 );
 
 export default router;

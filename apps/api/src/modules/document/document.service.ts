@@ -91,7 +91,7 @@ export const DocumentService = {
     // 4. Verifica se a secretária possui vínculo ativo
     // com o advogado responsável pelo cliente.
     if (role === "LAWYER") {
-     await authorizeLawyer(uploadedById, client);
+      await authorizeLawyer(uploadedById, client);
     }
 
     if (role === "SECRETARY") {
@@ -160,7 +160,7 @@ export const DocumentService = {
 
     // 2. Verifica as permissões de acesso ao cliente.
     if (role === "LAWYER") {
-     await authorizeLawyer(userId, client);
+      await authorizeLawyer(userId, client);
     }
 
     if (role === "SECRETARY") {
@@ -175,5 +175,64 @@ export const DocumentService = {
       ...document,
       size: document.size.toString(),
     }));
+  },
+
+  async getDownloadUrl(data: {
+    documentId: string;
+    officeId: string;
+    userId: string;
+    role: UserRole;
+  }) {
+    const { documentId, officeId, userId, role } = data;
+
+    // 1. Busca o documento no escritório.
+    const document = await DocumentRepository.findById(documentId, officeId);
+
+    if (!document) {
+      throw new AppError(
+        "Documento não encontrado.",
+        StatusCodes.NOT_FOUND,
+        "DOCUMENT_NOT_FOUND",
+      );
+    }
+
+    // 2. Busca o cliente associado ao documento.
+    const client = await ClientRepository.findById(document.clientId, officeId);
+
+    if (!client) {
+      throw new AppError(
+        "Cliente não encontrado.",
+        StatusCodes.NOT_FOUND,
+        "CLIENT_NOT_FOUND",
+      );
+    }
+
+    // 3. Verifica as permissões de acesso ao cliente.
+    if (role === "LAWYER") {
+      await authorizeLawyer(userId, client);
+    }
+
+    if (role === "SECRETARY") {
+      await authorizeSecretary(userId, client);
+    }
+
+    if (!document.storageKey) {
+      throw new AppError(
+        "Arquivo não encontrado no armazenamento.",
+        StatusCodes.NOT_FOUND,
+        "DOCUMENT_FILE_NOT_FOUND",
+      );
+    }
+    // 4. Gera uma URL temporária para download.
+    const downloadUrl = await StorageService.createSignedUrl(
+      document.storageKey,
+    );
+
+    return {
+      downloadUrl,
+      originalName: document.originalName,
+      mimeType: document.mimeType,
+      size: document.size.toString(),
+    };
   },
 };
