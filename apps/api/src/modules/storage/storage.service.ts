@@ -43,4 +43,22 @@ export const StorageService = {
       );
     }
   },
+
+  async createSignedUrl(filePath: string, expiresIn: number = 60) {
+    const { data, error } = await supabase.storage
+      .from(env.SUPABASE_BUCKET_NAME)
+      .createSignedUrl(filePath, expiresIn, {
+        download: true,
+      });
+
+    if (error) {
+      throw new AppError(
+        `Erro ao gerar link de download: ${error.message}`,
+        StatusCodes.BAD_GATEWAY,
+        "STORAGE_SIGNED_URL_ERROR",
+      );
+    }
+
+    return data.signedUrl;
+  },
 };
