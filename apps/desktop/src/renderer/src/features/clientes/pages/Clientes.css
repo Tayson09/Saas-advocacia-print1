@@ -92,6 +92,24 @@
   gap: var(--space-3);
 }
 
+/* ---- upload de documentos ---- */
+
+.clientes__upload {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.clientes__upload-type {
+  flex: 1;
+  max-width: 320px;
+}
+
 /* ---- listas ---- */
 
 .clientes__list {
@@ -118,6 +136,12 @@
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
+}
+
+.clientes__item-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
 }
 
 .clientes__item-name {
@@ -159,6 +183,18 @@
   color: var(--color-panel);
 }
 
+.clientes__file-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
 /* ---- estados vazios ---- */
 
 .clientes__empty {
@@ -179,6 +215,12 @@
   border-radius: var(--radius-lg);
 }
 
+.clientes__modal-text {
+  margin-bottom: var(--space-5);
+  font-size: 14px;
+  color: var(--color-text);
+}
+
 @media (max-width: 720px) {
   .clientes__grid {
     grid-template-columns: 1fr;
@@ -186,5 +228,10 @@
 
   .clientes__col-2 {
     grid-column: auto;
+  }
+
+  .clientes__upload {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

@@ -13,6 +13,7 @@ import AutocadastroBloqueado from './features/auth/pages/AutocadastroBloqueado'
 import Dashboard from './features/dashboard/pages/Dashboard'
 import ClientesLista from './features/clientes/pages/ClientesLista'
 import CadastroCliente from './features/clientes/pages/CadastroCliente'
+import ClienteDocumentos from './features/clientes/pages/ClienteDocumentos'
 
 function PrivateRoute({ children }: { children: React.ReactNode }): React.JSX.Element {
   const { isAuthenticated } = useAuth()
@@ -76,6 +77,14 @@ function AppRoutes(): React.JSX.Element {
         element={
           <PrivateRoute>
             <CadastroCliente />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/clientes/:clientId/documentos"
+        element={
+          <PrivateRoute>
+            <ClienteDocumentos />
           </PrivateRoute>
         }
       />

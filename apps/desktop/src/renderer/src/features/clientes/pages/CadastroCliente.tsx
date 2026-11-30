@@ -168,9 +168,10 @@ function CadastroCliente(): React.JSX.Element {
 
     setSaving(true)
     try {
-      await createClient(input)
+      const created = await createClient(input)
       toast.success('Cliente cadastrado com sucesso.')
-      navigate('/clientes')
+      // leva direto para os documentos do cliente recém-criado
+      navigate(`/clientes/${created.id}/documentos`, { state: { clientName: input.name } })
     } catch (err) {
       if (err instanceof ApiError && err.code === 'CLIENT_ALREADY_EXISTS') {
         setErrors((prev) => ({ ...prev, document: err.message }))

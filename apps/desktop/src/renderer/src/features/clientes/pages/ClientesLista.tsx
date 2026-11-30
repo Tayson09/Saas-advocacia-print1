@@ -1,7 +1,7 @@
 import './Clientes.css'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, UserPlus, Users } from 'lucide-react'
+import { FolderOpen, Search, UserPlus, Users } from 'lucide-react'
 import AppLayout from '../../../components/layout/AppLayout'
 import Button from '../../../components/ui/Button'
 import Input from '../../../components/ui/Input'
@@ -112,6 +112,17 @@ function ClientesLista(): React.JSX.Element {
                     </span>
                   </div>
                 </div>
+                <Button
+                  variant="secondary"
+                  leftIcon={<FolderOpen size={16} />}
+                  onClick={() =>
+                    navigate(`/clientes/${client.id}/documentos`, {
+                      state: { clientName: client.name }
+                    })
+                  }
+                >
+                  Documentos
+                </Button>
               </li>
             ))}
           </ul>
