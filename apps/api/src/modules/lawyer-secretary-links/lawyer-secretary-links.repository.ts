@@ -91,6 +91,33 @@ export const linkRepository = {
     return count;
   },
 
+  // advogados que possuem vínculo ativo com a secretária na data informada
+  async findActiveLawyerIds(
+    secretaryId: string,
+    today: Date,
+    db: DbClient = defaultDb,
+  ): Promise<string[]> {
+    const links = await db.lawyerSecretaryLink.findMany({
+      where: {
+        secretaryId,
+
+        startDate: {
+          lte: today,
+        },
+
+        OR: [{ endDate: null }, { endDate: { gte: today } }],
+
+        canceledAt: null,
+      },
+      select: {
+        lawyerId: true,
+      },
+    });
+
+    // remove duplicatas caso haja mais de um vínculo com o mesmo advogado
+    return [...new Set(links.map((link) => link.lawyerId))];
+  },
+
   hasActiveLink(
     secretaryId: string,
     lawyerId: string,

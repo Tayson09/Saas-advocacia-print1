@@ -68,6 +68,36 @@ export const ClientRepository = {
     });
   },
 
+  // lista os clientes do escritório, opcionalmente restringindo aos advogados
+  // responsáveis informados (usado para aplicar as regras de acesso por perfil)
+  async list(
+    officeId: string,
+    responsibleLawyerIds?: string[],
+    db: DbClient = defaultDb,
+  ) {
+    return db.client.findMany({
+      where: {
+        officeId,
+        ...(responsibleLawyerIds
+          ? { responsibleLawyerId: { in: responsibleLawyerIds } }
+          : {}),
+      },
+      select: {
+        id: true,
+        type: true,
+        name: true,
+        document: true,
+        email: true,
+        phone: true,
+        createdAt: true,
+        responsibleLawyer: {
+          select: { id: true, name: true, email: true },
+        },
+      },
+      orderBy: { name: "asc" },
+    });
+  },
+
   async findByDocument(
     document: string,
     officeId: string,
