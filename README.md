@@ -1,39 +1,64 @@
-# Verum — SaaS de Gestão Jurídica
+# Verum
 
-Sistema desktop de gestão jurídica em desenvolvimento, destinado à organização de escritórios de advocacia, com funcionalidades previstas para usuários, clientes, processos, tarefas, compromissos e documentos.
+**SaaS de gestão jurídica para escritórios de advocacia.**
+
+Aplicação desktop, em desenvolvimento, para organização da rotina de escritórios de advocacia. O escopo previsto abrange usuários, clientes, processos, tarefas, compromissos e documentos, com isolamento de dados entre escritórios (multi-tenancy).
+
+## Sumário
+
+- [Stack tecnológica](#stack-tecnológica)
+- [Pré-requisitos](#pré-requisitos)
+- [Configuração do ambiente](#configuração-do-ambiente)
+  - [1. Clonar o repositório](#1-clonar-o-repositório)
+  - [2. Configurar as variáveis de ambiente](#2-configurar-as-variáveis-de-ambiente)
+  - [3. Iniciar o PostgreSQL](#3-iniciar-o-postgresql)
+  - [4. Preparar o backend](#4-preparar-o-backend)
+  - [5. Executar a API](#5-executar-a-api)
+  - [6. Executar o aplicativo desktop](#6-executar-o-aplicativo-desktop)
+- [Dados de desenvolvimento](#dados-de-desenvolvimento)
+- [Testes](#testes)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Comandos de referência](#comandos-de-referência)
+- [Encerrar o ambiente](#encerrar-o-ambiente)
+- [Solução de problemas](#solução-de-problemas)
 
 ## Stack tecnológica
 
 ### Desktop (`apps/desktop`)
 
-- **Plataforma:** Electron 39 (empacotamento e atualizações com electron-builder e electron-updater).
-- **Interface:** React 19 + React Router DOM 7, com CSS puro baseado em design tokens.
-- **Build:** Vite 7 via electron-vite.
-- **Ícones:** lucide-react.
-- **Linguagem:** TypeScript.
+| Categoria  | Tecnologia                                                              |
+| ---------- | ----------------------------------------------------------------------- |
+| Plataforma | Electron 39 (empacotamento e atualizações com electron-builder e electron-updater) |
+| Interface  | React 19 e React Router DOM 7, com CSS puro baseado em design tokens    |
+| Build      | Vite 7 via electron-vite                                                |
+| Ícones     | lucide-react                                                            |
+| Linguagem  | TypeScript                                                              |
 
 ### Backend (`apps/api`)
 
-- **Runtime e linguagem:** Node.js + TypeScript (ESM), com `tsx` em desenvolvimento.
-- **Framework web:** Express 5.
-- **ORM e migrations:** Prisma 7 com driver adapter `@prisma/adapter-pg` (driver `pg`).
-- **Autenticação e segurança:** Argon2 (hash de senha), JWT (access + refresh token) e rate limiting no login (express-rate-limit).
-- **E-mail transacional:** Resend.
-- **Validação:** Zod.
+| Categoria                | Tecnologia                                                        |
+| ------------------------ | ----------------------------------------------------------------- |
+| Runtime e linguagem      | Node.js e TypeScript (ESM), com `tsx` em desenvolvimento          |
+| Framework web            | Express 5                                                         |
+| ORM e migrations         | Prisma 7 com driver adapter `@prisma/adapter-pg` (driver `pg`)    |
+| Autenticação e segurança | Argon2 (hash de senha), JWT (access e refresh token) e rate limiting no login (express-rate-limit) |
+| E-mail transacional      | SMTP (Gmail)                                                      |
+| Validação                | Zod                                                               |
 
 ### Banco de dados e infraestrutura
 
-- **Banco:** PostgreSQL 17.
-- **Infraestrutura local:** Docker e Docker Compose.
+- **Banco de dados:** PostgreSQL 17
+- **Infraestrutura local:** Docker e Docker Compose
+- **Armazenamento de arquivos:** Supabase
 
 ### Testes e qualidade
 
-- **Testes end-to-end:** Playwright sobre o Electron.
-- **Padronização:** ESLint 9 e Prettier.
+- **Testes end-to-end:** Playwright sobre o Electron
+- **Padronização de código:** ESLint 9 e Prettier
 
 ## Pré-requisitos
 
-Confira se as ferramentas estão disponíveis no terminal:
+Verifique se as ferramentas abaixo estão disponíveis no terminal:
 
 ```powershell
 git --version
@@ -43,32 +68,34 @@ docker --version
 docker compose version
 ```
 
-O Docker Desktop deve estar iniciado antes de levantar o banco de dados.
+> **Importante:** O Docker Desktop deve estar em execução antes de iniciar o banco de dados.
 
-## 1. Clonar o repositório
+Os comandos deste guia utilizam a sintaxe do **PowerShell**. Em Linux ou macOS, substitua `Copy-Item` por `cp` e use `/` como separador de caminhos.
 
-No PowerShell, execute:
+## Configuração do ambiente
+
+### 1. Clonar o repositório
 
 ```powershell
 git clone <URL_DO_REPOSITORIO>
 cd <NOME_DA_PASTA_DO_REPOSITORIO>
 ```
 
-Todos os comandos referentes ao Docker Compose deste guia devem ser executados a partir da raiz do repositório.
+Os comandos do Docker Compose descritos neste guia devem ser executados a partir da **raiz do repositório**.
 
-## 2. Configurar as variáveis de ambiente
+### 2. Configurar as variáveis de ambiente
 
-Cada desenvolvedor deve manter seus próprios arquivos `.env` locais.
+Cada desenvolvedor mantém seus próprios arquivos `.env` locais. Esses arquivos não devem ser versionados.
 
-### 2.1. Configurar o Docker e o PostgreSQL
+#### 2.1. Docker e PostgreSQL
 
-Na raiz do projeto, copie o arquivo de exemplo:
+Na raiz do repositório, copie o arquivo de exemplo:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Abra o arquivo `.env` e configure os valores locais:
+Edite o `.env` e defina os valores locais:
 
 ```dotenv
 COMPOSE_FILE=./infrastructure/docker-compose.yml
@@ -79,11 +106,10 @@ POSTGRES_USER=sistema_dev
 POSTGRES_PASSWORD=defina_sua_senha_local
 ```
 
-Ajuste a senha antes de iniciar o banco.
+- Defina `POSTGRES_PASSWORD` antes de iniciar o banco pela primeira vez.
+- `POSTGRES_PORT` é a porta exposta na máquina local. Caso `5433` esteja ocupada, escolha outra porta disponível.
 
-A porta `5433` é a porta da máquina local. Se ela estiver ocupada, escolha outra porta disponível.
-
-### 2.2. Configurar o backend
+#### 2.2. Backend
 
 Copie o arquivo de exemplo da API:
 
@@ -91,28 +117,88 @@ Copie o arquivo de exemplo da API:
 Copy-Item .\apps\api\.env.example .\apps\api\.env
 ```
 
-Abra `apps/api/.env` e configure:
+Edite `apps/api/.env`:
 
 ```dotenv
+# Servidor
 PORT=3000
-DATABASE_URL="postgresql://USUARIO_AQUI:SENHA_AQUI@localhost:PORTA_DA_ENV/NOME_DO_DB_AQUI?schema=public"
+NODE_ENV=development
+
+# Banco de dados (PostgreSQL)
+DATABASE_URL="postgresql://<USUARIO>:<SENHA>@localhost:<PORTA>/<NOME_DO_BANCO>?schema=public"
+
+# Autenticação (JWT)
+JWT_SECRET="insira_aqui_uma_chave_secreta_de_pelo_menos_32_caracteres"
+REFRESH_SECRET="insira_aqui_outra_chave_secreta_de_pelo_menos_32_caracteres"
+JWT_ISSUER="sistema-advocacia-api"
+JWT_AUDIENCE="electron-client-app"
+
+# E-mail (Gmail SMTP)
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT=465
+SMTP_USER="seuemail@gmail.com"
+SMTP_PASS="xxxxxxxxxxxxxxxx"
+EMAIL_FROM="Verum <seuemail@gmail.com>"
+FRONTEND_URL="http://localhost:5173"
+
+# Supabase (valores fornecidos pela equipe)
+SUPABASE_URL="xxxxxx"
+SUPABASE_SERVICE_ROLE_KEY="xxxxx"
+SUPABASE_BUCKET_NAME="xxxxxx"
 ```
 
-**Importante:** substitua `SUA_SENHA` pela mesma senha configurada em `POSTGRES_PASSWORD` no `.env` da raiz.
+##### Variáveis
 
-O usuário, o banco e a porta na `DATABASE_URL` também devem corresponder aos valores configurados para o PostgreSQL.
+| Variável                                     | Descrição                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `PORT`                                       | Porta em que a API Express escuta.                                                                |
+| `NODE_ENV`                                   | Ambiente de execução (`development` em máquina local).                                            |
+| `DATABASE_URL`                               | String de conexão com o PostgreSQL.                                                               |
+| `JWT_SECRET`                                 | Chave de assinatura do access token.                                                              |
+| `REFRESH_SECRET`                             | Chave de assinatura do refresh token. Deve ser diferente de `JWT_SECRET`.                         |
+| `JWT_ISSUER`, `JWT_AUDIENCE`                 | Emissor e audiência validados de forma estrita em cada token.                                     |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Credenciais do servidor SMTP usado nos e-mails de convite (configuração de senha) e de redefinição de senha. |
+| `EMAIL_FROM`                                 | Remetente exibido. Use o mesmo e-mail de `SMTP_USER`, pois o Gmail reescreve o remetente.         |
+| `FRONTEND_URL`                               | URL do front-end, usada para montar os links enviados por e-mail.                                 |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_BUCKET_NAME` | URL do projeto, chave de serviço e nome do bucket do Supabase. Solicite os valores à equipe. |
 
-## 3. Iniciar o PostgreSQL
+##### Banco de dados
 
-Com o Docker Desktop aberto, execute na raiz do repositório:
+Os valores de `<USUARIO>`, `<SENHA>`, `<PORTA>` e `<NOME_DO_BANCO>` devem corresponder, respectivamente, a `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` e `POSTGRES_DB` definidos no `.env` da raiz.
+
+Se a senha contiver caracteres especiais, codifique-os no formato URL (por exemplo, `*` vira `%2A`).
+
+##### Segredos JWT
+
+Use chaves distintas, com pelo menos 32 caracteres. Para gerar uma chave forte de 256 bits:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+##### E-mail (Gmail SMTP)
+
+O envio por Gmail é gratuito e aceita qualquer destinatário, com limite aproximado de 500 e-mails por dia. Para configurar:
+
+1. Ative a verificação em duas etapas na sua Conta Google.
+2. Gere uma "senha de app" em <https://myaccount.google.com/apppasswords>.
+3. Cole os 16 caracteres gerados, sem espaços, em `SMTP_PASS`.
+
+##### Supabase
+
+As variáveis `SUPABASE_*` não são geradas localmente: solicite os valores à equipe.
+
+> **Atenção:** `SUPABASE_SERVICE_ROLE_KEY` é uma chave privilegiada. Mantenha-a apenas no `.env` da API, nunca a versione e nunca a exponha ao aplicativo desktop.
+
+### 3. Iniciar o PostgreSQL
+
+Com o Docker Desktop em execução, na raiz do repositório:
 
 ```powershell
 docker compose up -d
 ```
 
-O Compose utilizará o arquivo indicado por `COMPOSE_FILE`.
-
-Confira o estado dos contêineres:
+O Compose utiliza o arquivo indicado em `COMPOSE_FILE`. Para conferir o estado dos contêineres:
 
 ```powershell
 docker compose ps
@@ -124,23 +210,16 @@ Para acompanhar os logs do PostgreSQL:
 docker compose logs -f postgres
 ```
 
-Quando terminar de acompanhar os logs, pressione `Ctrl + C`.
+Pressione `Ctrl + C` para encerrar o acompanhamento. Isso interrompe apenas a exibição dos logs; o banco continua em execução.
 
-Isso encerra o acompanhamento dos logs, não o banco de dados.
+Antes de iniciar a API, confirme que o PostgreSQL está saudável e aceitando conexões.
 
-O PostgreSQL deve estar saudável e aceitando conexões antes de iniciar a API.
+### 4. Preparar o backend
 
-## 4. Preparar o backend
-
-Entre na pasta da API:
+Acesse a pasta da API e instale as dependências:
 
 ```powershell
 cd .\apps\api
-```
-
-Instale as dependências:
-
-```powershell
 npm ci
 ```
 
@@ -150,70 +229,123 @@ Gere o Prisma Client:
 npx prisma generate
 ```
 
-### Preparar o banco com Prisma Migrate
+#### 4.1. Aplicar as migrations
 
-As migrations devem ser compartilhadas pelo Git, dentro de `apps/api/prisma/migrations/`.
-
-Se o repositório já contiver as migrations iniciais, aplique as pendentes:
+As migrations são versionadas no Git, em `apps/api/prisma/migrations/`. Aplique as migrations pendentes e gere o client novamente:
 
 ```powershell
 npx prisma migrate dev
 npx prisma generate
 ```
 
-### Limpar os dados para testar do zero
+#### 4.2. Popular o banco (seed)
 
-Para apagar todos os usuários, tokens e registros de auditoria e devolver o sistema ao estado de instalação inicial (a tela volta a pedir o cadastro do primeiro administrador), execute na pasta `apps/api`:
+Esta etapa é opcional e destina-se a ambientes de desenvolvimento. Consulte [Dados de desenvolvimento](#dados-de-desenvolvimento) para o que é criado.
+
+```powershell
+npx tsx prisma/seed.ts
+```
+
+### 5. Executar a API
+
+Na pasta `apps/api`:
+
+```powershell
+npm run dev
+```
+
+Para verificar o funcionamento, acesse o endpoint de saúde: <http://localhost:3000/health>.
+
+### 6. Executar o aplicativo desktop
+
+Em um **segundo terminal**, a partir da raiz do repositório:
+
+```powershell
+cd .\apps\desktop
+npm ci
+npm run dev
+```
+
+A janela do aplicativo será aberta. Mantenha a API em execução enquanto testa funcionalidades que dependem do backend.
+
+## Dados de desenvolvimento
+
+### Seed
+
+A seed popula o banco com dados de teste para facilitar o desenvolvimento e a validação de funcionalidades, inclusive das regras de isolamento entre escritórios (multi-tenancy). O script está em `apps/api/prisma/seed.ts`.
+
+Ela cria dois escritórios, **Alfa** e **Beta**, cada um com:
+
+| Entidade              | Quantidade por escritório |
+| --------------------- | ------------------------- |
+| Administradores       | 1                         |
+| Advogados             | 3                         |
+| Secretários           | 3                         |
+| Clientes              | 3                         |
+| Assuntos              | 10                        |
+| Processos             | 9 (3 por cliente)         |
+| Assuntos por processo | 5                         |
+
+Ao todo, são criados 6 vínculos entre advogados e secretários (3 por escritório).
+
+> **Atenção:** a seed destina-se exclusivamente a ambientes de desenvolvimento e teste. Não a execute em produção: ela cria e atualiza registros de demonstração.
+
+#### Credenciais de acesso
+
+Todos os usuários de teste estão ativos, com a configuração de senha já concluída, e fazem login diretamente com e-mail e senha:
+
+| Login (e-mail) | Senha | Perfil | Escritório |
+| -------------- | ----- | ------ | ---------- |
+| `admin@alfa.verum.test` | `Verum@123456` | Administrador | Alfa |
+| `advogado1@alfa.verum.test` | `Verum@123456` | Advogado | Alfa |
+| `advogado2@alfa.verum.test` | `Verum@123456` | Advogado | Alfa |
+| `advogado3@alfa.verum.test` | `Verum@123456` | Advogado | Alfa |
+| `secretario1@alfa.verum.test` | `Verum@123456` | Secretário | Alfa |
+| `secretario2@alfa.verum.test` | `Verum@123456` | Secretário | Alfa |
+| `secretario3@alfa.verum.test` | `Verum@123456` | Secretário | Alfa |
+| `admin@beta.verum.test` | `Verum@123456` | Administrador | Beta |
+| `advogado1@beta.verum.test` | `Verum@123456` | Advogado | Beta |
+| `advogado2@beta.verum.test` | `Verum@123456` | Advogado | Beta |
+| `advogado3@beta.verum.test` | `Verum@123456` | Advogado | Beta |
+| `secretario1@beta.verum.test` | `Verum@123456` | Secretário | Beta |
+| `secretario2@beta.verum.test` | `Verum@123456` | Secretário | Beta |
+| `secretario3@beta.verum.test` | `Verum@123456` | Secretário | Beta |
+
+> **Atenção:** estas credenciais são públicas e exclusivas de desenvolvimento. Nunca as utilize em ambientes compartilhados ou de produção.
+
+#### Reexecução
+
+- A seed usa operações de criação ou atualização (*upsert*), portanto pode ser executada repetidas vezes sem duplicar registros.
+- A cada execução, a senha dos usuários de teste é redefinida para o valor acima e as associações de assuntos de cada processo são recriadas.
+- Os dados já existentes, incluindo os do escritório Verum, não são removidos.
+
+### Restaurar o estado inicial
+
+Para remover todos os usuários, tokens e registros de auditoria e devolver o sistema ao estado de instalação inicial (a tela volta a solicitar o cadastro do primeiro administrador), execute na pasta `apps/api`:
 
 ```powershell
 npm run db:reset
 ```
 
-## 5. Executar a API
-
-Ainda na pasta `apps/api`, execute:
+Para recarregar os dados de demonstração em seguida:
 
 ```powershell
-npm run dev
+npx tsx prisma/seed.ts
 ```
 
-Para verificar o endpoint de saúde, acesse:
+> **Cuidado:** `db:reset` apaga dados de forma irreversível. Utilize-o somente em ambiente local.
 
-- http://localhost:3000/health
+## Testes
 
-## 6. Executar o aplicativo desktop
+Os testes end-to-end são executados com Playwright sobre o Electron. Eles **não dependem da API nem do banco de dados**, pois as chamadas HTTP são simuladas (*mocks*).
 
-Abra um segundo terminal e volte à raiz do repositório. Depois, entre na pasta do desktop:
-
-```powershell
-cd .\apps\desktop
-```
-
-Instale as dependências:
-
-```powershell
-npm ci
-```
-
-Inicie o Electron:
-
-```powershell
-npm run dev
-```
-
-A janela do aplicativo desktop será aberta.
-
-Mantenha o processo da API em execução enquanto testa funcionalidades que dependam do backend.
-
-### Testes end-to-end (Playwright)
-
-Os testes e2e rodam sobre o Electron e não dependem da API nem do banco (as chamadas HTTP são mockadas). Na pasta `apps/desktop`:
+Na pasta `apps/desktop`:
 
 ```powershell
 npm run test:e2e
 ```
 
-## 7. Estrutura do projeto
+## Estrutura do projeto
 
 ```text
 .
@@ -241,16 +373,31 @@ npm run test:e2e
 └── README.md
 ```
 
-### Responsabilidades
+| Caminho            | Responsabilidade                                                     |
+| ------------------ | -------------------------------------------------------------------- |
+| `apps/desktop`     | Aplicativo Electron e interface React                                |
+| `apps/api`         | API Express, regras de negócio e integração com o Prisma             |
+| `apps/api/prisma`  | Schema, histórico de migrations e seed do banco                      |
+| `infrastructure`   | Configuração dos serviços locais, como o PostgreSQL                  |
 
-- `apps/desktop`: aplicativo Electron e interface React.
-- `apps/api`: API Express, regras de negócio e integração com o Prisma.
-- `apps/api/prisma`: schema e histórico de migrations do banco.
-- `infrastructure`: configuração dos serviços locais, como o PostgreSQL.
+O desktop se comunica com a API por HTTP/REST. A interface não acessa o banco de dados diretamente.
 
-O desktop se comunica com a API por HTTP/REST. A interface não acessa o banco diretamente.
+## Comandos de referência
 
-## 8. Parar o ambiente
+| Comando                         | Diretório       | Descrição                                      |
+| ------------------------------- | --------------- | ---------------------------------------------- |
+| `docker compose up -d`          | raiz            | Inicia o PostgreSQL                            |
+| `docker compose stop`           | raiz            | Para os contêineres, preservando os dados      |
+| `docker compose down`           | raiz            | Remove contêineres e rede, preservando volumes |
+| `npx prisma generate`           | `apps/api`      | Gera o Prisma Client                           |
+| `npx prisma migrate dev`        | `apps/api`      | Aplica as migrations pendentes                 |
+| `npx tsx prisma/seed.ts`        | `apps/api`      | Popula o banco com dados de desenvolvimento    |
+| `npm run db:reset`              | `apps/api`      | Restaura o estado de instalação inicial        |
+| `npm run dev`                   | `apps/api`      | Inicia a API em modo de desenvolvimento        |
+| `npm run dev`                   | `apps/desktop`  | Inicia o aplicativo Electron                   |
+| `npm run test:e2e`              | `apps/desktop`  | Executa os testes end-to-end                   |
+
+## Encerrar o ambiente
 
 Para parar os contêineres sem remover os dados persistidos:
 
@@ -264,8 +411,28 @@ Para remover os contêineres e a rede criada pelo Compose, mantendo os volumes n
 docker compose down
 ```
 
-Para voltar a trabalhar, inicie novamente:
+Para retomar o trabalho:
 
 ```powershell
 docker compose up -d
 ```
+
+## Solução de problemas
+
+**A API não conecta ao banco ou retorna erro de autenticação.**
+Confirme que usuário, senha, porta e nome do banco em `DATABASE_URL` (`apps/api/.env`) são idênticos aos definidos no `.env` da raiz. O PostgreSQL só aplica `POSTGRES_USER` e `POSTGRES_PASSWORD` na primeira inicialização do volume; alterá-los depois não modifica um banco já criado.
+
+**A autenticação falha mesmo com a senha correta.**
+Se a senha do banco contém caracteres especiais (como `*`, `@` ou `#`), ela precisa estar codificada no formato URL dentro de `DATABASE_URL` (por exemplo, `*` vira `%2A`).
+
+**Os e-mails de convite ou de redefinição de senha não são enviados.**
+Confirme que a verificação em duas etapas está ativa na Conta Google, que `SMTP_PASS` contém a senha de app de 16 caracteres (sem espaços) e que `EMAIL_FROM` usa o mesmo endereço de `SMTP_USER`.
+
+**O comando `docker compose` falha ou não encontra o daemon.**
+Verifique se o Docker Desktop está em execução e execute o comando a partir da raiz do repositório.
+
+**A porta do PostgreSQL já está em uso.**
+Altere `POSTGRES_PORT` no `.env` da raiz, atualize a porta em `DATABASE_URL` e reinicie os contêineres.
+
+**Erro ao importar `generated/prisma` ou tipos do Prisma ausentes.**
+Execute `npx prisma generate` na pasta `apps/api`.
