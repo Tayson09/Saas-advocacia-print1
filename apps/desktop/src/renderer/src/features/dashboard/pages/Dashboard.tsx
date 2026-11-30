@@ -1,6 +1,6 @@
 import './Dashboard.css'
 import { useNavigate } from 'react-router-dom'
-import { Link2, UserPlus } from 'lucide-react'
+import { Link2, Users, UserPlus } from 'lucide-react'
 import AppLayout from '../../../components/layout/AppLayout'
 import Button from '../../../components/ui/Button'
 import { useAuth } from '../../auth/context'
@@ -19,6 +19,18 @@ function Dashboard(): React.JSX.Element {
             Seu espaço de trabalho no Verum. Novos módulos aparecerão aqui em breve.
           </p>
         </header>
+
+        <div className="dashboard__card">
+          <div>
+            <strong className="dashboard__card-title">Clientes e documentos</strong>
+            <p className="dashboard__card-text">
+              Cadastre clientes do escritório e anexe seus documentos (PDF ou DOCX).
+            </p>
+          </div>
+          <Button leftIcon={<Users size={16} />} onClick={() => navigate('/clientes')}>
+            Gerenciar clientes
+          </Button>
+        </div>
 
         {isAdmin && (
           <>
