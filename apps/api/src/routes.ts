@@ -5,6 +5,7 @@ import userRoutes from "./modules/user/user.routes.js";
 import linkRoutes from "./modules/lawyer-secretary-links/lawyer-secretary-links.routes.js";
 import clientRoutes from "./modules/clients/clients.routes.js";
 import documentRoutes from "./modules/document/document.router.js";
+import subjectRoutes from "./modules/subject/subject.router.js";
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use("/user", userRoutes);
 router.use("/link", linkRoutes);
 router.use("/clients", clientRoutes);
 router.use("/document", documentRoutes);
+router.use("/subject", subjectRoutes);  
 
 export default router;

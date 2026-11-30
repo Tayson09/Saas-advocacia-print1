@@ -11,6 +11,8 @@ enum UserRole {
   ADMIN
   LAWYER
   SECRETARY
+
+  @@map("user_role")
 }
 
 enum DocumentType {
@@ -24,6 +26,18 @@ enum DocumentType {
   LEGAL_OPINION
   COURT_DECISION
   OTHER
+  
+  @@map("document_type")
+}
+
+enum ProcessStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+  CLOSED_SUCCESS
+  CLOSED_LOSS
+
+  @@map("process_status")
 }
 
 model User {
@@ -43,6 +57,8 @@ model User {
   passwordResetTokens      PasswordResetToken[]
   refreshTokens            RefreshToken[]
   office                   Office                @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  responsibleProcesses     Process[]             @relation("ProcessResponsibleLawyer")
+  createdProcesses         Process[]             @relation("ProcessCreatedBy")
   auditLogs                AuditLog[]
   createdClients           Client[]              @relation("ClientCreator")
   responsibleClients       Client[]              @relation("ClientResponsibleLawyer")
@@ -158,6 +174,8 @@ model Office {
   clients   Client[]
   users     User[]
   documents Document[]
+  processes Process[]
+  subjects  Subject[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -187,6 +205,7 @@ model Client {
   office            Office            @relation(fields: [officeId], references: [id], onDelete: Restrict)
   addresses         ClientAddress[]
   documents         Document[]
+  processes         Process[]
 
   @@unique([officeId, document])
   @@index([officeId])
@@ -268,4 +287,62 @@ model Document {
   @@index([uploadedById])
   @@index([clientId])
   @@map("documents")
+}
+
+model Process {
+  id     String        @id @default(uuid()) @db.Uuid
+  cnj    String
+  status ProcessStatus
+
+  class    String?
+  court    String?
+  district String?
+
+  clientId            String @map("client_id") @db.Uuid
+  responsibleLawyerId String @map("responsible_lawyer_id") @db.Uuid
+  officeId            String @map("office_id") @db.Uuid
+  createdById         String @map("created_by_id") @db.Uuid
+
+  client            Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  responsibleLawyer User   @relation("ProcessResponsibleLawyer", fields: [responsibleLawyerId], references: [id], onDelete: Restrict)
+  office            Office @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  createdBy         User   @relation("ProcessCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  subjects ProcessSubject[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([officeId, cnj])
+  @@index([clientId])
+  @@index([responsibleLawyerId])
+  @@index([officeId])
+  @@map("processes")
+}
+
+model Subject {
+  id       String @id @default(uuid()) @db.Uuid
+  name     String
+  officeId String @map("office_id") @db.Uuid
+
+  office    Office           @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  processes ProcessSubject[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([officeId, name])
+  @@index([officeId])
+  @@map("subjects")
+}
+
+model ProcessSubject {
+  processId String @map("process_id") @db.Uuid
+  subjectId String @map("subject_id") @db.Uuid
+
+  process Process @relation(fields: [processId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([processId, subjectId])
+  @@map("process_subjects")
 }
