@@ -55,5 +55,25 @@ router.post(
   ClientController.create,
 );
 
+/**
+ * @openapi
+ * /clients:
+ *   get:
+ *     summary: Lista os clientes do escritório
+ *     description: >
+ *       Retorna os clientes visíveis ao usuário autenticado conforme o perfil:
+ *       ADMIN vê todos; LAWYER vê os seus; SECRETARY vê os dos advogados com
+ *       quem possui vínculo ativo.
+ *     tags:
+ *       - Clients
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de clientes.
+ *       401:
+ *         description: Usuário não autenticado.
+ */
+router.get("/", authenticate, ClientController.list);
 
 export default router;

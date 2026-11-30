@@ -11,6 +11,8 @@ import RedefinirSenha from './features/auth/pages/RedefinirSenha'
 import CadastroConcluido from './features/auth/pages/CadastroConcluido'
 import AutocadastroBloqueado from './features/auth/pages/AutocadastroBloqueado'
 import Dashboard from './features/dashboard/pages/Dashboard'
+import ClientesLista from './features/clientes/pages/ClientesLista'
+import CadastroCliente from './features/clientes/pages/CadastroCliente'
 
 function PrivateRoute({ children }: { children: React.ReactNode }): React.JSX.Element {
   const { isAuthenticated } = useAuth()
@@ -59,6 +61,22 @@ function AppRoutes(): React.JSX.Element {
           <AdminRoute>
             <VinculosAdvogadaSecretaria />
           </AdminRoute>
+        }
+      />
+      <Route
+        path="/clientes"
+        element={
+          <PrivateRoute>
+            <ClientesLista />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/clientes/novo"
+        element={
+          <PrivateRoute>
+            <CadastroCliente />
+          </PrivateRoute>
         }
       />
       <Route path="*" element={<Navigate to="/login" replace />} />

@@ -4,8 +4,36 @@ import { userRepository } from "../user/user.repositories.js";
 import { linkRepository } from "../lawyer-secretary-links/lawyer-secretary-links.repository.js";
 import { ClientRepository } from "./repository.js";
 import { CreateClientInput } from "./schema.js";
+import type { UserRole } from "../../generated/prisma/enums.js";
 
 export const ClientService = {
+  // Lista os clientes respeitando o perfil:
+  // - ADMIN: todos os clientes do escritório.
+  // - LAWYER: apenas os clientes sob sua responsabilidade.
+  // - SECRETARY: apenas os clientes dos advogados com quem possui vínculo ativo.
+  async list(officeId: string, userId: string, role: UserRole) {
+    if (role === "ADMIN") {
+      return ClientRepository.list(officeId);
+    }
+
+    if (role === "LAWYER") {
+      return ClientRepository.list(officeId, [userId]);
+    }
+
+    // SECRETARY: descobre os advogados vinculados e filtra por eles.
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+
+    const lawyerIds = await linkRepository.findActiveLawyerIds(userId, today);
+
+    // sem vínculo ativo => nenhum cliente visível (evita listar o escritório todo).
+    if (lawyerIds.length === 0) {
+      return [];
+    }
+
+    return ClientRepository.list(officeId, lawyerIds);
+  },
+
   async create(
     input: CreateClientInput,
     officeId: string,
