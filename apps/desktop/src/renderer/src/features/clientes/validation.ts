@@ -155,3 +155,13 @@ export function formatCep(value: string): string {
   const d = value.replace(/\D/g, '').slice(0, 8)
   return d.replace(/^(\d{5})(\d)/, '$1-$2')
 }
+
+// tamanho de arquivo legível (recebe bytes como string vinda do backend)
+export function formatFileSize(sizeInBytes: string | number): string {
+  const bytes = typeof sizeInBytes === 'string' ? Number(sizeInBytes) : sizeInBytes
+  if (!Number.isFinite(bytes) || bytes <= 0) return '—'
+  const units = ['B', 'KB', 'MB', 'GB']
+  const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
+  const value = bytes / Math.pow(1024, exponent)
+  return `${value.toFixed(value >= 10 || exponent === 0 ? 0 : 1)} ${units[exponent]}`
+}

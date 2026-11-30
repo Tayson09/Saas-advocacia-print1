@@ -133,3 +133,59 @@ export async function apiRequest<T>(path: string, init?: RequestInit, _retry = t
 
   return data as T
 }
+
+// envio de arquivos (multipart/form-data). Reaproveita a mesma autenticação e
+// renovação de token do apiRequest, mas NÃO define Content-Type: o próprio fetch
+// gera o boundary correto a partir do FormData.
+export async function apiUpload<T>(path: string, form: FormData, _retry = true): Promise<T> {
+  const { getSession } = await import('../features/auth/session')
+  const session = getSession()
+
+  const headers: Record<string, string> = {}
+  if (session?.accessToken) {
+    headers['Authorization'] = `Bearer ${session.accessToken}`
+  }
+
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { method: 'POST', body: form, headers })
+  } catch (err) {
+    console.error(`[API] falha ao enviar arquivo em ${API_BASE_URL}${path}:`, err)
+    throw new ApiError(0, {
+      status: 'error',
+      code: 'NETWORK_ERROR',
+      message:
+        'Serviço temporariamente indisponível. Tente novamente em instantes. Se o problema persistir, contate o suporte.'
+    })
+  }
+
+  if (response.status === 401 && _retry && session?.accessToken) {
+    const newToken = await tryRefresh()
+    if (newToken) {
+      onRefreshed(newToken)
+      return apiUpload<T>(path, form, false)
+    }
+    window.location.hash = '/login'
+    throw new ApiError(401, {
+      status: 'error',
+      code: 'SESSION_EXPIRED',
+      message: 'Sua sessão expirou. Faça login novamente.'
+    })
+  }
+
+  const data = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    const hasMessage = data && typeof data === 'object' && 'message' in data
+    const body: ApiErrorBody = hasMessage
+      ? (data as ApiErrorBody)
+      : {
+          status: 'error',
+          code: 'HTTP_ERROR',
+          message: 'Ocorreu um erro inesperado. Tente novamente em instantes.'
+        }
+    throw new ApiError(response.status, body)
+  }
+
+  return data as T
+}
