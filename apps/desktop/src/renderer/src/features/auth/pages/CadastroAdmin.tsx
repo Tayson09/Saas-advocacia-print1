@@ -11,10 +11,13 @@ import Checkbox from '../../../components/ui/Checkbox'
 import Alert from '../../../components/ui/Alert'
 import { ApiError } from '../../../lib/http'
 import { getSetupStatus, registerAdmin } from '../api'
-import { registerAdminSchema, isValidName } from '../validation'
+import { registerAdminSchema, isValidName, isValidCnpj } from '../validation'
 
 type FieldErrors = Partial<
-  Record<'name' | 'email' | 'password' | 'confirmPassword' | 'consent', string>
+  Record<
+    'name' | 'email' | 'password' | 'confirmPassword' | 'consent' | 'officeCnpj' | 'officeName' | 'officeTradeName',
+    string
+  >
 >
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -25,6 +28,9 @@ type FormValues = {
   password: string
   confirmPassword: string
   consent: boolean
+  officeCnpj: string
+  officeName: string
+  officeTradeName: string
 }
 
 // extrai a mensagem (pt-br, vinda do schema) do primeiro erro de um campo específico
@@ -42,6 +48,9 @@ function CadastroAdmin(): React.JSX.Element {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [consent, setConsent] = useState(false)
+  const [officeCnpj, setOfficeCnpj] = useState('')
+  const [officeName, setOfficeName] = useState('')
+  const [officeTradeName, setOfficeTradeName] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitError, setSubmitError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -75,7 +84,10 @@ function CadastroAdmin(): React.JSX.Element {
       email,
       password,
       confirmPassword,
-      consent
+      consent,
+      officeCnpj,
+      officeName,
+      officeTradeName
     })
 
     if (!result.success) {
@@ -94,7 +106,12 @@ function CadastroAdmin(): React.JSX.Element {
       const admin = await registerAdmin({
         name: result.data.name,
         email: result.data.email,
-        password: result.data.password
+        password: result.data.password,
+        office: {
+          cnpj: result.data.officeCnpj,
+          name: result.data.officeName,
+          tradeName: result.data.officeTradeName || undefined
+        }
       })
       navigate('/cadastro-concluido', {
         replace: true,
@@ -132,7 +149,7 @@ function CadastroAdmin(): React.JSX.Element {
     setSubmitError('Não foi possível concluir o cadastro.')
   }
 
-  const values: FormValues = { name, email, password, confirmPassword, consent }
+  const values: FormValues = { name, email, password, confirmPassword, consent, officeCnpj, officeName, officeTradeName }
 
   // mostra o erro do campo ao sair dele (primeiro blur)
   function handleBlur(field: keyof FieldErrors): void {
@@ -163,6 +180,7 @@ function CadastroAdmin(): React.JSX.Element {
 
   const nameValid = isValidName(name)
   const emailValid = emailPattern.test(email.trim())
+  const cnpjValid = isValidCnpj(officeCnpj)
 
   return (
     <AuthLayout>
@@ -243,6 +261,45 @@ function CadastroAdmin(): React.JSX.Element {
             error={errors.confirmPassword}
             placeholder="Repita a senha"
             autoComplete="new-password"
+          />
+
+          <Input
+            label="CNPJ do escritório"
+            value={officeCnpj}
+            onChange={(e) => {
+              const next = e.target.value
+              setOfficeCnpj(next)
+              revalidate('officeCnpj', { ...values, officeCnpj: next })
+            }}
+            onBlur={() => handleBlur('officeCnpj')}
+            valid={cnpjValid}
+            error={errors.officeCnpj}
+            placeholder="00.000.000/0001-00"
+          />
+
+          <Input
+            label="Nome do escritório"
+            value={officeName}
+            onChange={(e) => {
+              const next = e.target.value
+              setOfficeName(next)
+              revalidate('officeName', { ...values, officeName: next })
+            }}
+            onBlur={() => handleBlur('officeName')}
+            valid={officeName.trim().length >= 1}
+            error={errors.officeName}
+            placeholder="Escritório de Advocacia Exemplo"
+          />
+
+          <Input
+            label="Nome fantasia (opcional)"
+            value={officeTradeName}
+            onChange={(e) => {
+              const next = e.target.value
+              setOfficeTradeName(next)
+            }}
+            error={errors.officeTradeName}
+            placeholder="Exemplo Advocacia"
           />
 
           <Checkbox

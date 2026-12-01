@@ -36,6 +36,12 @@ export function isValidName(value: string): boolean {
   return trimmed.length >= 2 && nameRegex.test(trimmed)
 }
 
+export const cnpjRegex = /^\d{14}$/
+
+export function isValidCnpj(value: string): boolean {
+  return cnpjRegex.test(value.replace(/\D/g, ''))
+}
+
 export const registerAdminSchema = z
   .object({
     name: z
@@ -52,7 +58,15 @@ export const registerAdminSchema = z
       .pipe(z.email('E-mail inválido')),
     password,
     confirmPassword: z.string(),
-    consent: z.literal(true, { error: 'É necessário aceitar os termos' })
+    consent: z.literal(true, { error: 'É necessário aceitar os termos' }),
+    officeCnpj: z
+      .string()
+      .trim()
+      .min(1, 'CNPJ é obrigatório')
+      .transform((v) => v.replace(/\D/g, ''))
+      .refine((v) => v.length === 14, 'CNPJ deve ter 14 dígitos'),
+    officeName: z.string().trim().min(1, 'Nome do escritório é obrigatório'),
+    officeTradeName: z.string().trim().optional()
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'As senhas não coincidem',

@@ -13,6 +13,11 @@ export interface RegisterAdminInput {
   name: string
   email: string
   password: string
+  office: {
+    cnpj: string
+    name: string
+    tradeName?: string
+  }
 }
 
 export interface RegisterUserInput {
