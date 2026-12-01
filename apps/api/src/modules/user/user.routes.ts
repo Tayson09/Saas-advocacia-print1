@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../../middlewares/authenticate.js";
 import { requireAdmin } from "../../middlewares/requireAdmin.js";
+import { requireAdminOrSecretary } from "../../middlewares/requireAdminOrSecretary.js";
 import { validate } from "../../middlewares/validate.js";
 import {
   completePasswordSetupSchema,
@@ -14,7 +15,7 @@ const router = Router();
 router.get(
   "/",
   authenticate,
-  requireAdmin,
+  requireAdminOrSecretary,
   validate({ query: listUsersQuerySchema }),
   UserController.list,
 );
