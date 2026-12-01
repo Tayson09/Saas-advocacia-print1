@@ -18,12 +18,16 @@ const CNJ_REGEX = /^\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}$/
 
 export function formatCnj(value: string): string {
   const d = value.replace(/\D/g, '').slice(0, 20)
-  return d
-    .replace(/^(\d{7})(\d)/, '$1-$2')
-    .replace(/^(\d{7}-\d{2})(\d)/, '$1.$2')
-    .replace(/(\d{4})(\d)/, '$1.$2')
-    .replace(/(\d{4}\.\d)(\d)/, '$1.$2')
-    .replace(/(\d{4}\.\d\.\d{2})(\d)/, '$1.$2')
+
+  let result = d.slice(0, 7)
+
+  if (d.length > 7) result += `-${d.slice(7, 9)}`
+  if (d.length > 9) result += `.${d.slice(9, 13)}`
+  if (d.length > 13) result += `.${d.slice(13, 14)}`
+  if (d.length > 14) result += `.${d.slice(14, 16)}`
+  if (d.length > 16) result += `.${d.slice(16, 20)}`
+
+  return result
 }
 
 export function validateProcessForm(form: ProcessForm): ProcessFieldErrors {

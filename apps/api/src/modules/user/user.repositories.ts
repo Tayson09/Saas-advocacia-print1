@@ -30,14 +30,18 @@ export const userRepository = {
     });
   },
 
-  // lista usuários ativos, opcionalmente filtrando por perfil, ordenados por nome
+  // lista usuários ativos, opcionalmente filtrando por perfil, ordenados por nome.
+  // quando role=LAWYER, inclui também ADMINs (que podem ser advogados responsáveis).
   list(role: UserRole | undefined, db: DbClient = defaultDb) {
+    const roleFilter = role === "LAWYER"
+      ? { role: { in: ["LAWYER", "ADMIN"] as UserRole[] } }
+      : role
+        ? { role }
+        : {};
+
     return db.user.findMany({
-      where: {
-        isActive: true,
-        ...(role ? { role } : {}),
-      },
-      select: publicUserSelect, // nunca devolve passwordHash (RNF02)
+      where: { isActive: true, ...roleFilter },
+      select: publicUserSelect,
       orderBy: { name: "asc" },
     });
   },
