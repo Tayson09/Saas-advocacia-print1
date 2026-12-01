@@ -14,6 +14,8 @@ import Dashboard from './features/dashboard/pages/Dashboard'
 import ClientesLista from './features/clientes/pages/ClientesLista'
 import CadastroCliente from './features/clientes/pages/CadastroCliente'
 import ClienteDocumentos from './features/clientes/pages/ClienteDocumentos'
+import ProcessosLista from './features/processos/pages/ProcessosLista'
+import CadastroProcesso from './features/processos/pages/CadastroProcesso'
 
 function PrivateRoute({ children }: { children: React.ReactNode }): React.JSX.Element {
   const { isAuthenticated } = useAuth()
@@ -85,6 +87,22 @@ function AppRoutes(): React.JSX.Element {
         element={
           <PrivateRoute>
             <ClienteDocumentos />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/processos"
+        element={
+          <PrivateRoute>
+            <ProcessosLista />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/processos/novo"
+        element={
+          <PrivateRoute>
+            <CadastroProcesso />
           </PrivateRoute>
         }
       />
