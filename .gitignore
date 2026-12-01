@@ -7,3 +7,5 @@
 .claude/
 .anthropic/
 CLAUDE.md
+
+apps/api/chartdb_result.json

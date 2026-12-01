@@ -18,7 +18,9 @@
     "db:psql": "tsx --env-file=.env src/config/psql.ts",
     "docs:db": "docker compose --env-file ../../.env -f ../../infrastructure/docker-compose.yml --profile docs run --rm schemaspy",
     "docs:chartdb": "docker compose --env-file ../../.env -f ../../infrastructure/docker-compose.yml up -d chartdb",
-    "db:export-chartdb": "powershell -ExecutionPolicy Bypass -File ./export-chartdb.ps1"
+    "docs:export-chartdb": "powershell -ExecutionPolicy Bypass -File ./export-chartdb.ps1",
+    "docs:chartdb:stop": "docker compose --env-file ../../.env -f ../../infrastructure/docker-compose.yml stop chartdb"
+    
   },
   "keywords": [],
   "author": "",

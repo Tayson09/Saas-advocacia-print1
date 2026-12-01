@@ -16,6 +16,7 @@ Aplicação desktop, em desenvolvimento, para organização da rotina de escrit�
   - [5. Executar a API](#5-executar-a-api)
   - [6. Executar o aplicativo desktop](#6-executar-o-aplicativo-desktop)
 - [Dados de desenvolvimento](#dados-de-desenvolvimento)
+- [Documentação do banco de dados](#documentação-do-banco-de-dados)
 - [Testes](#testes)
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Comandos de referência](#comandos-de-referência)
@@ -49,6 +50,7 @@ Aplicação desktop, em desenvolvimento, para organização da rotina de escrit�
 
 - **Banco de dados:** PostgreSQL 17
 - **Infraestrutura local:** Docker e Docker Compose
+- **Documentação do banco:** SchemaSpy (documentação técnica) e ChartDB (diagrama do modelo relacional)
 - **Armazenamento de arquivos:** Supabase
 
 ### Testes e qualidade
@@ -335,6 +337,99 @@ npx tsx prisma/seed.ts
 
 > **Cuidado:** `db:reset` apaga dados de forma irreversível. Utilize-o somente em ambiente local.
 
+## Documentação do banco de dados
+
+O projeto utiliza duas ferramentas complementares para documentar e visualizar a estrutura do PostgreSQL: **SchemaSpy** e **ChartDB**.
+
+> **Importante:** SchemaSpy e ChartDB são ferramentas de documentação e modelagem visual. Não fazem parte da execução da API. Os comandos desta seção devem ser executados na pasta `apps/api`, com o Docker Desktop em execução.
+
+### SchemaSpy — documentação técnica
+
+O SchemaSpy analisa o esquema do banco de dados e gera uma documentação HTML contendo informações como:
+
+- Tabelas e colunas;
+- Tipos de dados e nulabilidade;
+- Chaves primárias e estrangeiras;
+- Índices e restrições;
+- Relacionamentos entre tabelas.
+
+A documentação gerada fica disponível em `docs/database/index.html`.
+
+Para gerar ou atualizar a documentação, execute em `apps/api`:
+
+```powershell
+npm run docs:db
+```
+
+O comando executa o SchemaSpy em um contêiner Docker (perfil `docs` do Compose), utilizando a estrutura atual do PostgreSQL. O PostgreSQL precisa estar em execução.
+
+### ChartDB — diagrama do modelo relacional
+
+O ChartDB permite visualizar e organizar graficamente o modelo relacional do banco de dados. O diagrama representa:
+
+- Tabelas e seus atributos;
+- Chaves primárias (PK);
+- Chaves estrangeiras (FK);
+- Relacionamentos entre tabelas.
+
+A ferramenta facilita a compreensão da estrutura do banco, especialmente das relações entre entidades do sistema, como escritórios, usuários, clientes e processos.
+
+Para iniciar o ChartDB, execute em `apps/api`:
+
+```powershell
+npm run docs:chartdb
+```
+
+Após a inicialização do contêiner, acesse <http://localhost:8080>.
+
+Para parar o ChartDB sem remover o contêiner:
+
+```powershell
+npm run docs:chartdb:stop
+```
+
+Para usá-lo novamente, execute `npm run docs:chartdb`.
+
+#### Exportação do esquema para o ChartDB
+
+A importação do esquema PostgreSQL é feita por meio de uma consulta SQL armazenada em `apps/api/chartdb_query.sql`.
+
+Para gerar o arquivo JSON utilizado na importação, execute em `apps/api`:
+
+```powershell
+npm run docs:export-chartdb
+```
+
+O script `apps/api/export-chartdb.ps1` executa a consulta no PostgreSQL e salva o resultado em `apps/api/chartdb_result.json`. Em seguida, utilize o conteúdo desse arquivo na funcionalidade de importação do ChartDB.
+
+#### Persistência dos diagramas
+
+O serviço `chartdb` do Compose não possui volume persistente. Por isso:
+
+- `docker compose down` remove o contêiner, e os dados armazenados no sistema de arquivos dele são perdidos.
+- Os diagramas salvos no armazenamento local do navegador podem continuar disponíveis, pois não dependem do contêiner. Limpar os dados do navegador, porém, os apaga.
+- `docker compose down -v` também remove os volumes nomeados do Compose.
+
+Para não depender do armazenamento do navegador, exporte o projeto do ChartDB em JSON e mantenha uma cópia em um diretório versionado, como `docs/database/`.
+
+#### Observações
+
+- O PostgreSQL precisa estar em execução antes da exportação.
+- O script de exportação é um arquivo PowerShell (`.ps1`). Em Linux ou macOS, é necessário ter o PowerShell instalado para executá-lo.
+- O arquivo `chartdb_result.json` é gerado localmente e pode ser recriado sempre que necessário. Por ser apenas um arquivo temporário de importação, não deve ser versionado: adicione-o ao `.gitignore`.
+- `chartdb_query.sql` e `export-chartdb.ps1` devem ser versionados, pois fazem parte do processo reproduzível de documentação do projeto.
+- O diagrama do ChartDB é uma representação visual do esquema importado. Alterações feitas visualmente na ferramenta **não** modificam o banco de dados.
+
+### Arquivos relacionados
+
+| Caminho                              | Responsabilidade                                                  |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| `docs/database/`                     | Documentação HTML gerada pelo SchemaSpy                           |
+| `apps/api/chartdb_query.sql`         | Consulta SQL utilizada para exportar o esquema                    |
+| `apps/api/export-chartdb.ps1`        | Script PowerShell de exportação                                   |
+| `apps/api/chartdb_result.json`       | Resultado da exportação, para importação no ChartDB (não versionado) |
+| `infrastructure/docker-compose.yml`  | Configuração dos contêineres PostgreSQL, SchemaSpy e ChartDB      |
+
 ## Testes
 
 Os testes end-to-end são executados com Playwright sobre o Electron. Eles **não dependem da API nem do banco de dados**, pois as chamadas HTTP são simuladas (*mocks*).
@@ -350,52 +445,60 @@ npm run test:e2e
 ```text
 .
 ├── apps/
-│   ├── api/
+│   ├── api/                        # Backend da aplicação
 │   │   ├── prisma/
-│   │   │   ├── migrations/
-│   │   │   └── schema.prisma
-│   │   ├── src/
-│   │   ├── package.json
-│   │   └── .env.example
+│   │   │   ├── migrations/         # Histórico de migrations e comentários SQL (COMMENT ON)
+│   │   │   └── schema.prisma       # Modelagem do banco de dados (Prisma)
+│   │   ├── src/                    # Código-fonte da API
+│   │   ├── chartdb_query.sql       # Query de extração de metadados para o ChartDB
+│   │   ├── export-chartdb.ps1      # Script auxiliar para exportar o JSON do diagrama
+│   │   ├── package.json            # Dependências e scripts da API (ex.: docs:db, docs:chartdb)
+│   │   └── .env.example            # Exemplo de variáveis de ambiente da API
 │   │
-│   └── desktop/
-│       ├── src/
-│       │   ├── main/
-│       │   ├── preload/
-│       │   └── renderer/
-│       ├── package.json
+│   └── desktop/                    # Aplicação desktop
 │       └── ...
 │
-├── infrastructure/
-│   └── docker-compose.yml
-├── .env.example
-├── .gitignore
-└── README.md
+├── docs/                           # Documentação técnica e de negócio
+│   └── database/
+│       └── index.html              # Dicionário de dados HTML gerado pelo SchemaSpy
+│
+├── infrastructure/                 # Configuração de containers e ambiente local
+│   ├── postgres/                   # Scripts de inicialização automática do PostgreSQL
+│   └── docker-compose.yml          # Orquestração dos serviços (Postgres, SchemaSpy, ChartDB)
+│
+├── .env.example                    # Exemplo de variáveis de ambiente da infraestrutura
+├── .gitignore                      # Arquivos e pastas ignorados pelo Git
+└── README.md                       # Documentação principal do projeto
 ```
 
-| Caminho            | Responsabilidade                                                     |
-| ------------------ | -------------------------------------------------------------------- |
-| `apps/desktop`     | Aplicativo Electron e interface React                                |
-| `apps/api`         | API Express, regras de negócio e integração com o Prisma             |
-| `apps/api/prisma`  | Schema, histórico de migrations e seed do banco                      |
-| `infrastructure`   | Configuração dos serviços locais, como o PostgreSQL                  |
+| Caminho            | Responsabilidade                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `apps/desktop`     | Aplicativo Electron e interface React                                              |
+| `apps/api`         | API Express, regras de negócio e integração com o Prisma                           |
+| `apps/api/prisma`  | Schema, histórico de migrations e seed do banco                                    |
+| `docs/database`    | Documentação HTML do banco, gerada pelo SchemaSpy                                  |
+| `infrastructure`   | Configuração dos serviços locais: PostgreSQL, SchemaSpy e ChartDB                  |
 
 O desktop se comunica com a API por HTTP/REST. A interface não acessa o banco de dados diretamente.
 
 ## Comandos de referência
 
-| Comando                         | Diretório       | Descrição                                      |
-| ------------------------------- | --------------- | ---------------------------------------------- |
-| `docker compose up -d`          | raiz            | Inicia o PostgreSQL                            |
-| `docker compose stop`           | raiz            | Para os contêineres, preservando os dados      |
-| `docker compose down`           | raiz            | Remove contêineres e rede, preservando volumes |
-| `npx prisma generate`           | `apps/api`      | Gera o Prisma Client                           |
-| `npx prisma migrate dev`        | `apps/api`      | Aplica as migrations pendentes                 |
-| `npx tsx prisma/seed.ts`        | `apps/api`      | Popula o banco com dados de desenvolvimento    |
-| `npm run db:reset`              | `apps/api`      | Restaura o estado de instalação inicial        |
-| `npm run dev`                   | `apps/api`      | Inicia a API em modo de desenvolvimento        |
-| `npm run dev`                   | `apps/desktop`  | Inicia o aplicativo Electron                   |
-| `npm run test:e2e`              | `apps/desktop`  | Executa os testes end-to-end                   |
+| Comando                          | Diretório       | Descrição                                                    |
+| -------------------------------- | --------------- | ------------------------------------------------------------ |
+| `docker compose up -d`           | raiz            | Inicia o PostgreSQL                                          |
+| `docker compose stop`            | raiz            | Para os contêineres, preservando os dados                    |
+| `docker compose down`            | raiz            | Remove contêineres e rede, preservando volumes               |
+| `npx prisma generate`            | `apps/api`      | Gera o Prisma Client                                         |
+| `npx prisma migrate dev`         | `apps/api`      | Aplica as migrations pendentes                               |
+| `npx tsx prisma/seed.ts`         | `apps/api`      | Popula o banco com dados de desenvolvimento                  |
+| `npm run db:reset`               | `apps/api`      | Restaura o estado de instalação inicial                      |
+| `npm run dev`                    | `apps/api`      | Inicia a API em modo de desenvolvimento                      |
+| `npm run docs:db`                | `apps/api`      | Gera a documentação técnica do banco com SchemaSpy          |
+| `npm run docs:chartdb`           | `apps/api`      | Inicia o contêiner do ChartDB                                |
+| `npm run docs:chartdb:stop`      | `apps/api`      | Para o contêiner do ChartDB, sem removê-lo                   |
+| `npm run docs:export-chartdb`    | `apps/api`      | Exporta o esquema PostgreSQL para JSON, para importação no ChartDB |
+| `npm run dev`                    | `apps/desktop`  | Inicia o aplicativo Electron                                 |
+| `npm run test:e2e`               | `apps/desktop`  | Executa os testes end-to-end                                 |
 
 ## Encerrar o ambiente
 
@@ -410,6 +513,8 @@ Para remover os contêineres e a rede criada pelo Compose, mantendo os volumes n
 ```powershell
 docker compose down
 ```
+
+> **Observação:** `docker compose down` também encerra e remove os serviços de documentação iniciados pelo Compose (como o ChartDB), preservando os volumes nomeados. Veja [Persistência dos diagramas](#persistência-dos-diagramas) para não perder seus diagramas. Para parar apenas o ChartDB, use `npm run docs:chartdb:stop` em `apps/api`.
 
 Para retomar o trabalho:
 
@@ -436,3 +541,6 @@ Altere `POSTGRES_PORT` no `.env` da raiz, atualize a porta em `DATABASE_URL` e r
 
 **Erro ao importar `generated/prisma` ou tipos do Prisma ausentes.**
 Execute `npx prisma generate` na pasta `apps/api`.
+
+**`npm run docs:db` ou `npm run docs:export-chartdb` falha.**
+Confirme que o Docker Desktop e o PostgreSQL estão em execução e que o `.env` da raiz está preenchido. Execute os comandos a partir de `apps/api`.
