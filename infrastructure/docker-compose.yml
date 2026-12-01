@@ -7,12 +7,15 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB no .env}
       POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER no .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      SCHEMASPY_USER: ${SCHEMASPY_USER:?Defina SCHEMASPY_USER no .env}
+      SCHEMASPY_PASSWORD: ${SCHEMASPY_PASSWORD?:Defina SCHEMASPY_PASSWORD no .env}
 
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./postgres:/docker-entrypoint-initdb.d:ro
 
     healthcheck:
       test:
@@ -24,5 +27,30 @@ services:
       timeout: 5s
       retries: 10
 
+  schemaspy:
+    image: schemaspy/schemaspy:7.0.2
+    profiles:
+      - docs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../docs/database:/output
+    command:
+      - -t
+      - pgsql11
+      - -host
+      - postgres
+      - -port
+      - "5432"
+      - -db
+      - sistema_advocacia
+      - -s
+      - public
+      - -u
+      - ${SCHEMASPY_USER}
+      - -p
+      - ${SCHEMASPY_PASSWORD}
+      - vizjs
 volumes:
   postgres_data:

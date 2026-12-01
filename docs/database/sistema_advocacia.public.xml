@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<database name="sistema_advocacia" schema="public" type="PostgreSQL - 17.11">
+   <tables>
+      <table name="_prisma_migrations" numRows="26" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="36" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="checksum" nullable="false" remarks="" size="64" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="2" name="finished_at" nullable="true" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="migration_name" nullable="false" remarks="" size="255" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="logs" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="5" name="rolled_back_at" nullable="true" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="now()" digits="6" id="6" name="started_at" nullable="false" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="7" name="applied_steps_count" nullable="false" remarks="" size="10" type="int4" typeCode="4"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="_prisma_migrations_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+      </table>
+      <table name="audit_logs" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('audit_logs_id_seq'::regclass)" digits="0" id="0" name="id" nullable="false" remarks="" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="action" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ip" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="3" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="user_id" nullable="true" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="audit_logs_user_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="audit_logs_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+      </table>
+      <table name="client_addresses" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="client_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="client_addresses_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="clients"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="type" nullable="false" remarks="" size="2147483647" type="AddressType" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="zip_code" nullable="false" remarks="" size="8" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="street" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="number" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="complement" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="neighborhood" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="city" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="state" nullable="false" remarks="" size="2" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="10" name="is_primary" nullable="false" remarks="" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="11" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="12" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="client_addresses_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="client_addresses_client_id_idx" unique="false">
+            <column ascending="true" name="client_id"/>
+         </index>
+         <index name="unique_primary_address_per_client" unique="true">
+            <column ascending="true" name="client_id"/>
+         </index>
+      </table>
+      <table name="clients" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <child column="client_id" foreignKey="client_addresses_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="client_addresses"/>
+            <child column="client_id" foreignKey="company_clients_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="company_clients"/>
+            <child column="client_id" foreignKey="documents_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="documents"/>
+            <child column="client_id" foreignKey="individual_clients_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="individual_clients"/>
+            <child column="client_id" foreignKey="processes_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="clients_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="type" nullable="false" remarks="" size="2147483647" type="ClientType" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="document" nullable="false" remarks="" size="14" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="email" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="phone" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="7" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="8" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="created_by_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="clients_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="responsible_lawyer_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="clients_responsible_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="clients_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="clients_office_id_document_key" unique="true">
+            <column ascending="true" name="office_id"/>
+            <column ascending="true" name="document"/>
+         </index>
+         <index name="clients_office_id_idx" unique="false">
+            <column ascending="true" name="office_id"/>
+         </index>
+      </table>
+      <table name="company_clients" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="client_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="company_clients_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="clients"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="trade_name" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="state_registration" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="municipal_registration" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="opening_date" nullable="true" remarks="" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="legal_nature" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <primaryKey column="client_id" sequenceNumberInPK="1"/>
+         <index name="company_clients_pkey" unique="true">
+            <column ascending="true" name="client_id"/>
+         </index>
+      </table>
+      <table name="documents" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="documents_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="uploaded_by_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="documents_uploaded_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="client_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="documents_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="original_name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="storage_key" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="mime_type" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="size" nullable="false" remarks="" size="19" type="int8" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="checksum" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="9" name="deleted_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="10" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="11" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="type" nullable="false" remarks="" size="2147483647" type="document_type" typeCode="12"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="documents_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="documents_client_id_idx" unique="false">
+            <column ascending="true" name="client_id"/>
+         </index>
+         <index name="documents_office_id_idx" unique="false">
+            <column ascending="true" name="office_id"/>
+         </index>
+         <index name="documents_uploaded_by_id_idx" unique="false">
+            <column ascending="true" name="uploaded_by_id"/>
+         </index>
+      </table>
+      <table name="individual_clients" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="client_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="individual_clients_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="clients"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="birth_date" nullable="true" remarks="" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="rg" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="marital_status" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="profession" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="nationality" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <primaryKey column="client_id" sequenceNumberInPK="1"/>
+         <index name="individual_clients_pkey" unique="true">
+            <column ascending="true" name="client_id"/>
+         </index>
+      </table>
+      <table name="lawyer_secretary_links" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="lawyer_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="lawyer_secretary_links_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="secretary_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="lawyer_secretary_links_secretary_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="start_date" nullable="false" remarks="" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="end_date" nullable="true" remarks="" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="5" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="6" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="7" name="canceled_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="canceled_by_id" nullable="true" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="lawyer_secretary_links_canceled_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="cancellation_reason" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="lawyer_secretary_links_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="lawyer_secretary_links_lawyer_id_end_date_idx" unique="false">
+            <column ascending="true" name="lawyer_id"/>
+            <column ascending="true" name="end_date"/>
+         </index>
+         <index name="lawyer_secretary_links_secretary_id_end_date_idx" unique="false">
+            <column ascending="true" name="secretary_id"/>
+            <column ascending="true" name="end_date"/>
+         </index>
+         <index name="unique_active_lawyer_secretary_link" unique="true">
+            <column ascending="true" name="lawyer_id"/>
+            <column ascending="true" name="secretary_id"/>
+            <column ascending="true" name="start_date"/>
+         </index>
+      </table>
+      <table name="offices" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <child column="office_id" foreignKey="clients_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
+            <child column="office_id" foreignKey="documents_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="documents"/>
+            <child column="office_id" foreignKey="processes_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
+            <child column="office_id" foreignKey="subjects_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="subjects"/>
+            <child column="office_id" foreignKey="users_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cnpj" nullable="false" remarks="" size="14" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="trade_name" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="4" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="5" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="offices_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="offices_cnpj_key" unique="true">
+            <column ascending="true" name="cnpj"/>
+         </index>
+      </table>
+      <table name="password_reset_tokens" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="user_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="password_reset_tokens_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="token_hash" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="3" name="expires_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="4" name="used_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="5" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="password_reset_tokens_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="password_reset_tokens_token_hash_key" unique="true">
+            <column ascending="true" name="token_hash"/>
+         </index>
+         <index name="password_reset_tokens_user_id_idx" unique="false">
+            <column ascending="true" name="user_id"/>
+         </index>
+      </table>
+      <table name="password_setup_tokens" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="user_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="password_setup_tokens_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="token_hash" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="3" name="expires_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="4" name="used_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="5" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="password_setup_tokens_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="password_setup_tokens_token_hash_key" unique="true">
+            <column ascending="true" name="token_hash"/>
+         </index>
+         <index name="password_setup_tokens_user_id_idx" unique="false">
+            <column ascending="true" name="user_id"/>
+         </index>
+      </table>
+      <table name="process_subjects" numRows="90" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="process_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="process_subjects_process_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="processes"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="subject_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="process_subjects_subject_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="subjects"/>
+         </column>
+         <primaryKey column="process_id" sequenceNumberInPK="1"/>
+         <primaryKey column="subject_id" sequenceNumberInPK="2"/>
+         <index name="process_subjects_pkey" unique="true">
+            <column ascending="true" name="process_id"/>
+            <column ascending="true" name="subject_id"/>
+         </index>
+      </table>
+      <table name="processes" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <child column="process_id" foreignKey="process_subjects_process_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="process_subjects"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cnj" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="status" nullable="false" remarks="" size="2147483647" type="process_status" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="class" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="court" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="district" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="client_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="processes_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="responsible_lawyer_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="processes_responsible_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="processes_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="created_by_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="processes_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="10" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="11" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="processes_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="processes_client_id_idx" unique="false">
+            <column ascending="true" name="client_id"/>
+         </index>
+         <index name="processes_office_id_cnj_key" unique="true">
+            <column ascending="true" name="office_id"/>
+            <column ascending="true" name="cnj"/>
+         </index>
+         <index name="processes_office_id_idx" unique="false">
+            <column ascending="true" name="office_id"/>
+         </index>
+         <index name="processes_responsible_lawyer_id_idx" unique="false">
+            <column ascending="true" name="responsible_lawyer_id"/>
+         </index>
+      </table>
+      <table name="refresh_token" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="user_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="refresh_token_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="family_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="token_hash" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="4" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="5" name="expires_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="6" name="used_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="7" name="revoked_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="replace_by_token_id" nullable="true" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="9" name="session_expires_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="refresh_token_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="refresh_token_family_id_idx" unique="false">
+            <column ascending="true" name="family_id"/>
+         </index>
+         <index name="refresh_token_token_hash_key" unique="true">
+            <column ascending="true" name="token_hash"/>
+         </index>
+         <index name="refresh_token_user_id_idx" unique="false">
+            <column ascending="true" name="user_id"/>
+         </index>
+      </table>
+      <table name="subjects" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <child column="subject_id" foreignKey="process_subjects_subject_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="process_subjects"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="subjects_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
+         </column>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="3" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="4" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="subjects_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="subjects_office_id_idx" unique="false">
+            <column ascending="true" name="office_id"/>
+         </index>
+         <index name="subjects_office_id_lower_name_key" unique="true">
+            <column ascending="true" name="office_id"/>
+         </index>
+         <index name="subjects_office_id_name_key" unique="true">
+            <column ascending="true" name="office_id"/>
+            <column ascending="true" name="name"/>
+         </index>
+      </table>
+      <table name="system_setup" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="1" name="completed_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="system_setup_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+      </table>
+      <table name="users" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <child column="user_id" foreignKey="audit_logs_user_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="audit_logs"/>
+            <child column="created_by_id" foreignKey="clients_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
+            <child column="responsible_lawyer_id" foreignKey="clients_responsible_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
+            <child column="uploaded_by_id" foreignKey="documents_uploaded_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="documents"/>
+            <child column="canceled_by_id" foreignKey="lawyer_secretary_links_canceled_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="lawyer_secretary_links"/>
+            <child column="lawyer_id" foreignKey="lawyer_secretary_links_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="lawyer_secretary_links"/>
+            <child column="secretary_id" foreignKey="lawyer_secretary_links_secretary_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="lawyer_secretary_links"/>
+            <child column="user_id" foreignKey="password_reset_tokens_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="password_reset_tokens"/>
+            <child column="user_id" foreignKey="password_setup_tokens_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="password_setup_tokens"/>
+            <child column="created_by_id" foreignKey="processes_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
+            <child column="responsible_lawyer_id" foreignKey="processes_responsible_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
+            <child column="user_id" foreignKey="refresh_token_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="refresh_token"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="email" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="password_hash" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="4" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="5" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="true" digits="0" id="6" name="is_active" nullable="false" remarks="" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="7" name="password_setup_completed_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="users_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="role" nullable="false" remarks="" size="2147483647" type="user_role" typeCode="12"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="users_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="users_email_key" unique="true">
+            <column ascending="true" name="email"/>
+         </index>
+      </table>
+   </tables>
+</database>

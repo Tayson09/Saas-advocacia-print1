@@ -15,7 +15,8 @@
     "db:create:only": "prisma migrate dev --create-only",
     "db:studio": "prisma studio",
     "db:reset": "tsx --env-file=.env prisma/reset.ts",
-    "db:psql": "tsx --env-file=.env src/config/psql.ts"
+    "db:psql": "tsx --env-file=.env src/config/psql.ts",
+    "docs:db": "docker compose --env-file ../../.env -f ../../infrastructure/docker-compose.yml --profile docs run --rm schemaspy"
 
   },
   "keywords": [],

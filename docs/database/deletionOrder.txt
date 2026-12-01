@@ -1,0 +1,17 @@
+system_setup
+_prisma_migrations
+lawyer_secretary_links
+documents
+process_subjects
+refresh_token
+password_setup_tokens
+password_reset_tokens
+individual_clients
+company_clients
+client_addresses
+audit_logs
+processes
+subjects
+clients
+users
+offices
