@@ -22,10 +22,10 @@ export const requireAdminOrSecretary: RequestHandler = async (
 
     const user = await userRepository.findForAuthorization(userId);
 
-    if (!user || !user.isActive || (user.role !== "ADMIN" && user.role !== "SECRETARIA"))
+    if (!user || !user.isActive || (user.role !== "ADMIN" && user.role !== "SECRETARY"))
       return next(
         new AppError(
-          "Acesso restrito a administradores e secretárias",
+          "Acesso restrito a administradores e secretários",
           StatusCodes.FORBIDDEN,
           "FORBIDDEN",
         ),
