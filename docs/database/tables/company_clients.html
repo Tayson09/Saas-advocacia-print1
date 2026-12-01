@@ -74,6 +74,19 @@
                 <!-- Content Header (Page header) -->
                 <section class="content-header">
                     <h1>company_clients</h1><p><span id="recordNumber">-1</span> rows</p><br />
+                    <div class="box box-primary">
+                        <div class="box-header with-border">
+                            <i class="fa fa-file-text-o"></i>
+                            <h3 id="Description" class="box-title">Description</h3>
+                            <div class="box-tools pull-right">
+                                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
+                            </div>
+                        </div><!-- /.box-header -->
+                        <div class="box-body clearfix">
+                            <p>Informações complementares dos clientes classificados como pessoas jurídicas. Armazena dados cadastrais e fiscais que complementam o registro principal na tabela clients.</p>
+                        </div><!-- /.box-body -->
+                    </div>
                 </section>
                 <!-- Main content -->
                 <section class="content">
@@ -128,7 +141,7 @@
                                             </tr>
                                         </table>
                                     </td>
-                                    <td></td>
+                                    <td><p>Identificador do cliente pessoa jurídica. Chave primária da tabela e chave estrangeira para clients.</p></td>
                                 </tr>
                                 <tr>
                                     <td><span id="trade_name">trade_name</span></td>
@@ -145,7 +158,7 @@
                                         <table border='0' cellspacing='0' cellpadding='0'>
                                         </table>
                                     </td>
-                                    <td></td>
+                                    <td><p>Nome fantasia da empresa, quando informado.</p></td>
                                 </tr>
                                 <tr>
                                     <td><span id="state_registration">state_registration</span></td>
@@ -162,7 +175,7 @@
                                         <table border='0' cellspacing='0' cellpadding='0'>
                                         </table>
                                     </td>
-                                    <td></td>
+                                    <td><p>Inscrição estadual da empresa, quando aplicável e informada.</p></td>
                                 </tr>
                                 <tr>
                                     <td><span id="municipal_registration">municipal_registration</span></td>
@@ -179,7 +192,7 @@
                                         <table border='0' cellspacing='0' cellpadding='0'>
                                         </table>
                                     </td>
-                                    <td></td>
+                                    <td><p>Inscrição municipal da empresa, quando aplicável e informada.</p></td>
                                 </tr>
                                 <tr>
                                     <td><span id="opening_date">opening_date</span></td>
@@ -196,7 +209,7 @@
                                         <table border='0' cellspacing='0' cellpadding='0'>
                                         </table>
                                     </td>
-                                    <td></td>
+                                    <td><p>Data de abertura ou constituição da empresa, quando informada.</p></td>
                                 </tr>
                                 <tr>
                                     <td><span id="legal_nature">legal_nature</span></td>
@@ -213,7 +226,7 @@
                                         <table border='0' cellspacing='0' cellpadding='0'>
                                         </table>
                                     </td>
-                                    <td></td>
+                                    <td><p>Natureza jurídica da empresa, quando informada.</p></td>
                                 </tr>
                                 </tbody>
                             </table>

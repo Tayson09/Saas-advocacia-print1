@@ -15,12 +15,12 @@
             <column ascending="true" name="id"/>
          </index>
       </table>
-      <table name="audit_logs" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="true" defaultValue="nextval('audit_logs_id_seq'::regclass)" digits="0" id="0" name="id" nullable="false" remarks="" size="10" type="serial" typeCode="4"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="action" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ip" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="3" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="user_id" nullable="true" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="audit_logs" remarks="Armazena os registros de auditoria do sistema, permitindo rastrear ações realizadas pelos usuários, incluindo informações sobre o responsável, endereço IP e data de ocorrência." schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('audit_logs_id_seq'::regclass)" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do registro de auditoria, gerado automaticamente." size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="action" nullable="false" remarks="Descrição da ação realizada no sistema." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ip" nullable="true" remarks="Endereço IP de origem da requisição que gerou o registro de auditoria." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="3" name="created_at" nullable="false" remarks="Data e hora em que a ação foi registrada no sistema." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="user_id" nullable="true" remarks="Identificador do usuário que realizou a ação. Pode ser NULL quando não houver um usuário associado ao registro." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="audit_logs_user_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
          <primaryKey column="id" sequenceNumberInPK="1"/>
@@ -28,22 +28,22 @@
             <column ascending="true" name="id"/>
          </index>
       </table>
-      <table name="client_addresses" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="client_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="client_addresses" remarks="Endereços vinculados aos clientes dos escritórios de advocacia. Permite registrar múltiplos endereços para um mesmo cliente e identificar um deles como principal." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do endereço, armazenado no formato UUID." size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="client_id" nullable="false" remarks="Identificador do cliente ao qual o endereço pertence. Referencia a tabela clients." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="client_addresses_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="clients"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="type" nullable="false" remarks="" size="2147483647" type="AddressType" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="zip_code" nullable="false" remarks="" size="8" type="varchar" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="street" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="number" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="complement" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="neighborhood" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="city" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="state" nullable="false" remarks="" size="2" type="varchar" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="false" digits="0" id="10" name="is_primary" nullable="false" remarks="" size="1" type="bool" typeCode="-7"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="11" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="12" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="type" nullable="false" remarks="Categoria do endereço, definida pelo enum AddressType." size="2147483647" type="AddressType" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="zip_code" nullable="false" remarks="Código de Endereçamento Postal (CEP) do endereço, armazenado com 8 caracteres." size="8" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="street" nullable="false" remarks="Nome da rua, avenida ou logradouro do endereço." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="number" nullable="true" remarks="Número do imóvel ou estabelecimento, quando informado." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="complement" nullable="true" remarks="Informações complementares do endereço, como bloco, apartamento, sala ou referência adicional." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="neighborhood" nullable="true" remarks="Bairro onde o endereço está localizado, quando informado." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="city" nullable="false" remarks="Município onde o endereço está localizado." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="state" nullable="false" remarks="Unidade federativa (UF) do endereço, representada pela sigla de dois caracteres." size="2" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="10" name="is_primary" nullable="false" remarks="Indica se o endereço está marcado como principal para o cliente. Por padrão, assume false." size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="11" name="created_at" nullable="false" remarks="Data e hora de criação do registro do endereço." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="12" name="updated_at" nullable="false" remarks="Data e hora da última atualização do registro do endereço." size="26" type="timestamp" typeCode="93"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="client_addresses_pkey" unique="true">
             <column ascending="true" name="id"/>
@@ -55,28 +55,28 @@
             <column ascending="true" name="client_id"/>
          </index>
       </table>
-      <table name="clients" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="clients" remarks="Cadastro de clientes dos escritórios de advocacia. Armazena os dados básicos de identificação e contato, além das informações sobre o usuário que realizou o cadastro e o advogado responsável pelo cliente." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do cliente, armazenado no formato UUID." size="2147483647" type="uuid" typeCode="1111">
             <child column="client_id" foreignKey="client_addresses_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="client_addresses"/>
             <child column="client_id" foreignKey="company_clients_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="company_clients"/>
             <child column="client_id" foreignKey="documents_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="documents"/>
             <child column="client_id" foreignKey="individual_clients_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="individual_clients"/>
             <child column="client_id" foreignKey="processes_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="office_id" nullable="false" remarks="Identificador do escritório ao qual o cliente está vinculado. Referencia a tabela offices." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="clients_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="type" nullable="false" remarks="" size="2147483647" type="ClientType" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="document" nullable="false" remarks="" size="14" type="varchar" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="email" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="phone" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="7" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="8" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="created_by_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="type" nullable="false" remarks="Tipo de cliente, definido pelo enum ClientType: INDIVIDUAL (pessoa física) ou COMPANY (pessoa jurídica)." size="2147483647" type="ClientType" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="name" nullable="false" remarks="Nome completo da pessoa física ou razão social da pessoa jurídica." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="document" nullable="false" remarks="CPF ou CNPJ do cliente, conforme seu tipo. Armazenado com até 14 caracteres." size="14" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="email" nullable="true" remarks="Endereço de e-mail do cliente, quando informado." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="phone" nullable="true" remarks="Número de telefone do cliente, quando informado." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="7" name="created_at" nullable="false" remarks="Data e hora de criação do registro do cliente." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="8" name="updated_at" nullable="false" remarks="Data e hora da última atualização do registro do cliente." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="created_by_id" nullable="false" remarks="Identificador do usuário que realizou o cadastro do cliente. Referencia a tabela users." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="clients_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="responsible_lawyer_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="responsible_lawyer_id" nullable="false" remarks="Identificador do advogado responsável pelo atendimento do cliente. Referencia a tabela users." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="clients_responsible_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
          <primaryKey column="id" sequenceNumberInPK="1"/>
@@ -91,40 +91,40 @@
             <column ascending="true" name="office_id"/>
          </index>
       </table>
-      <table name="company_clients" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="client_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="company_clients" remarks="Informações complementares dos clientes classificados como pessoas jurídicas. Armazena dados cadastrais e fiscais que complementam o registro principal na tabela clients." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="client_id" nullable="false" remarks="Identificador do cliente pessoa jurídica. Chave primária da tabela e chave estrangeira para clients." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="company_clients_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="clients"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="trade_name" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="state_registration" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="municipal_registration" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="opening_date" nullable="true" remarks="" size="13" type="date" typeCode="91"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="legal_nature" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="trade_name" nullable="true" remarks="Nome fantasia da empresa, quando informado." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="state_registration" nullable="true" remarks="Inscrição estadual da empresa, quando aplicável e informada." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="municipal_registration" nullable="true" remarks="Inscrição municipal da empresa, quando aplicável e informada." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="opening_date" nullable="true" remarks="Data de abertura ou constituição da empresa, quando informada." size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="legal_nature" nullable="true" remarks="Natureza jurídica da empresa, quando informada." size="2147483647" type="text" typeCode="12"/>
          <primaryKey column="client_id" sequenceNumberInPK="1"/>
          <index name="company_clients_pkey" unique="true">
             <column ascending="true" name="client_id"/>
          </index>
       </table>
-      <table name="documents" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="documents" remarks="Cadastro de documentos associados aos clientes dos escritórios de advocacia. Armazena metadados dos arquivos, informações de armazenamento, integridade e controle de exclusão lógica." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do documento, armazenado no formato UUID." size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="office_id" nullable="false" remarks="Identificador do escritório ao qual o documento pertence. Referencia a tabela offices." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="documents_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="uploaded_by_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="uploaded_by_id" nullable="false" remarks="Identificador do usuário responsável pelo envio do documento. Referencia a tabela users." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="documents_uploaded_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="client_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="client_id" nullable="false" remarks="Identificador do cliente ao qual o documento está associado. Referencia a tabela clients." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="documents_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="original_name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="storage_key" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="mime_type" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="size" nullable="false" remarks="" size="19" type="int8" typeCode="-5"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="checksum" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="9" name="deleted_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="10" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="11" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="type" nullable="false" remarks="" size="2147483647" type="document_type" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="original_name" nullable="false" remarks="Nome original do arquivo enviado pelo usuário." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="storage_key" nullable="true" remarks="Chave ou identificador utilizado para localizar o arquivo no serviço ou sistema de armazenamento. Pode ser nulo enquanto não houver uma referência de armazenamento definida." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="mime_type" nullable="false" remarks="Tipo MIME do arquivo, utilizado para identificar seu formato e conteúdo." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="size" nullable="false" remarks="Tamanho do arquivo em bytes, armazenado como inteiro de 64 bits (BigInt)." size="19" type="int8" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="checksum" nullable="true" remarks="Valor de verificação de integridade do arquivo, utilizado para identificar alterações ou verificar sua consistência." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="9" name="deleted_at" nullable="true" remarks="Data e hora da exclusão lógica do documento. Quando preenchido, indica que o documento foi marcado como excluído, sem necessariamente remover seu registro do banco de dados." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="10" name="created_at" nullable="false" remarks="Data e hora de criação do registro do documento." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="11" name="updated_at" nullable="false" remarks="Data e hora da última atualização do registro do documento." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="type" nullable="false" remarks="Categoria do documento. Valores permitidos:&#13;&#10;CONTRACT: Contrato;&#13;&#10;POWER_OF_ATTORNEY: Procuração;&#13;&#10;IDENTITY_DOCUMENT: Documento de identificação;&#13;&#10;PROOF_OF_ADDRESS: Comprovante de endereço;&#13;&#10;PROOF_OF_INCOME: Comprovante de renda;&#13;&#10;EVIDENCE: Prova ou evidência;&#13;&#10;PETITION: Petição;&#13;&#10;LEGAL_OPINION: Parecer jurídico;&#13;&#10;COURT_DECISION: Decisão judicial;&#13;&#10;OTHER: Outros documentos." size="2147483647" type="document_type" typeCode="12"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="documents_pkey" unique="true">
             <column ascending="true" name="id"/>
@@ -139,37 +139,37 @@
             <column ascending="true" name="uploaded_by_id"/>
          </index>
       </table>
-      <table name="individual_clients" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="client_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="individual_clients" remarks="Informações complementares dos clientes classificados como pessoas físicas. Armazena dados pessoais que não fazem parte do cadastro básico da tabela clients." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="client_id" nullable="false" remarks="Identificador do cliente pessoa física. Chave primária da tabela e chave estrangeira para clients." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="individual_clients_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="clients"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="birth_date" nullable="true" remarks="" size="13" type="date" typeCode="91"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="rg" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="marital_status" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="profession" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="nationality" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="birth_date" nullable="true" remarks="Data de nascimento do cliente, quando informada." size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="rg" nullable="true" remarks="Número do Registro Geral (RG) do cliente, quando informado." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="marital_status" nullable="true" remarks="Estado civil do cliente, quando informado." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="profession" nullable="true" remarks="Profissão ou atividade profissional exercida pelo cliente, quando informada." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="nationality" nullable="true" remarks="Nacionalidade do cliente, quando informada." size="2147483647" type="text" typeCode="12"/>
          <primaryKey column="client_id" sequenceNumberInPK="1"/>
          <index name="individual_clients_pkey" unique="true">
             <column ascending="true" name="client_id"/>
          </index>
       </table>
-      <table name="lawyer_secretary_links" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="lawyer_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="lawyer_secretary_links" remarks="Armazena os vínculos profissionais entre advogados e secretários de um escritório, registrando o período de vigência e, quando aplicável, as informações sobre o cancelamento do vínculo." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do vínculo entre advogado e secretário (UUID)." size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="lawyer_id" nullable="false" remarks="Identificador do usuário com papel de advogado associado ao vínculo." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="lawyer_secretary_links_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="secretary_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="secretary_id" nullable="false" remarks="Identificador do usuário com papel de secretário associado ao vínculo." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="lawyer_secretary_links_secretary_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="start_date" nullable="false" remarks="" size="13" type="date" typeCode="91"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="end_date" nullable="true" remarks="" size="13" type="date" typeCode="91"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="5" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="6" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="7" name="canceled_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="canceled_by_id" nullable="true" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="start_date" nullable="false" remarks="Data de início da vigência do vínculo entre advogado e secretário." size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="end_date" nullable="true" remarks="Data de encerramento da vigência do vínculo. NULL indica que o vínculo não possui uma data de encerramento registrada." size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="5" name="created_at" nullable="false" remarks="Data e hora de criação do registro do vínculo." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="6" name="updated_at" nullable="false" remarks="Data e hora da última atualização do registro do vínculo." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="7" name="canceled_at" nullable="true" remarks="Data e hora em que o cancelamento do vínculo foi registrado. NULL indica que o vínculo não foi cancelado." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="canceled_by_id" nullable="true" remarks="Identificador do usuário responsável pelo cancelamento do vínculo. NULL indica que não há um responsável pelo cancelamento registrado." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="lawyer_secretary_links_canceled_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="cancellation_reason" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="cancellation_reason" nullable="true" remarks="Justificativa apresentada para o cancelamento do vínculo. NULL indica que não há justificativa registrada." size="2147483647" type="text" typeCode="12"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="lawyer_secretary_links_pkey" unique="true">
             <column ascending="true" name="id"/>
@@ -188,19 +188,19 @@
             <column ascending="true" name="start_date"/>
          </index>
       </table>
-      <table name="offices" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="offices" remarks="Cadastro dos escritórios de advocacia que utilizam o sistema. Cada registro representa um escritório e serve como referência para associar usuários, clientes, documentos, processos e assuntos." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do escritório, armazenado no formato UUID." size="2147483647" type="uuid" typeCode="1111">
             <child column="office_id" foreignKey="clients_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
             <child column="office_id" foreignKey="documents_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="documents"/>
             <child column="office_id" foreignKey="processes_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
             <child column="office_id" foreignKey="subjects_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="subjects"/>
             <child column="office_id" foreignKey="users_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cnpj" nullable="false" remarks="" size="14" type="varchar" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="trade_name" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="4" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="5" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cnpj" nullable="false" remarks="CNPJ do escritório, armazenado com 14 caracteres e utilizado como identificador único." size="14" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="name" nullable="false" remarks="Nome oficial ou razão social do escritório de advocacia." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="trade_name" nullable="true" remarks="Nome fantasia do escritório, quando houver." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="4" name="created_at" nullable="false" remarks="Data e hora de criação do registro do escritório." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="5" name="updated_at" nullable="false" remarks="Data e hora da última atualização do registro do escritório." size="26" type="timestamp" typeCode="93"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="offices_pkey" unique="true">
             <column ascending="true" name="id"/>
@@ -209,15 +209,15 @@
             <column ascending="true" name="cnpj"/>
          </index>
       </table>
-      <table name="password_reset_tokens" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="user_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="password_reset_tokens" remarks="Armazena os tokens utilizados pelos usuários para redefinir suas senhas de acesso ao sistema." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do token de redefinição de senha (UUID)." size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="user_id" nullable="false" remarks="Identificador do usuário ao qual o token de redefinição de senha está associado." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="password_reset_tokens_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="token_hash" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="3" name="expires_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="4" name="used_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="5" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="token_hash" nullable="false" remarks="Hash do token de redefinição de senha. Possui restrição de unicidade e permite validar o token sem armazená-lo em texto puro." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="3" name="expires_at" nullable="false" remarks="Data e hora de expiração do token. Após esse momento, o token não pode mais ser utilizado." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="4" name="used_at" nullable="true" remarks="Data e hora em que o token foi utilizado para redefinir a senha. NULL indica que o token ainda não foi utilizado." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="5" name="created_at" nullable="false" remarks="Data e hora de criação do registro do token." size="26" type="timestamp" typeCode="93"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="password_reset_tokens_pkey" unique="true">
             <column ascending="true" name="id"/>
@@ -229,15 +229,15 @@
             <column ascending="true" name="user_id"/>
          </index>
       </table>
-      <table name="password_setup_tokens" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="user_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="password_setup_tokens" remarks="Armazena os tokens utilizados pelos usuários para configurar sua senha inicial de acesso ao sistema." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do token de configuração de senha (UUID)." size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="user_id" nullable="false" remarks="Identificador do usuário ao qual o token de configuração de senha está associado." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="password_setup_tokens_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="token_hash" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="3" name="expires_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="4" name="used_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="5" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="token_hash" nullable="false" remarks="Hash do token de configuração de senha. Possui restrição de unicidade e permite validar o token sem armazená-lo em texto puro." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="3" name="expires_at" nullable="false" remarks="Data e hora de expiração do token. Após esse momento, o token não pode mais ser utilizado." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="4" name="used_at" nullable="true" remarks="Data e hora em que o token foi utilizado para configurar a senha inicial. NULL indica que o token ainda não foi utilizado." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="5" name="created_at" nullable="false" remarks="Data e hora de criação do registro do token." size="26" type="timestamp" typeCode="93"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="password_setup_tokens_pkey" unique="true">
             <column ascending="true" name="id"/>
@@ -249,11 +249,11 @@
             <column ascending="true" name="user_id"/>
          </index>
       </table>
-      <table name="process_subjects" numRows="90" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="process_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="process_subjects" numRows="90" remarks="Tabela associativa que estabelece o relacionamento entre processos jurídicos e assuntos cadastrados nos escritórios. Permite associar múltiplos assuntos a um processo e um mesmo assunto a diferentes processos." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="process_id" nullable="false" remarks="Identificador do processo associado ao assunto. Chave estrangeira para processes." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="process_subjects_process_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="processes"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="subject_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="subject_id" nullable="false" remarks="Identificador do assunto jurídico associado ao processo. Chave estrangeira para subjects." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="process_subjects_subject_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="subjects"/>
          </column>
          <primaryKey column="process_id" sequenceNumberInPK="1"/>
@@ -304,19 +304,19 @@
             <column ascending="true" name="responsible_lawyer_id"/>
          </index>
       </table>
-      <table name="refresh_token" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="user_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="refresh_token" remarks="Armazena os tokens de renovação de sessão dos usuários, permitindo gerenciar a autenticação persistente, controlar a validade das sessões e identificar a reutilização ou revogação de tokens." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do registro do token de renovação (UUID)." size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="user_id" nullable="false" remarks="Identificador do usuário proprietário do token de renovação." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="refresh_token_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="family_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="token_hash" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="4" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="5" name="expires_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="6" name="used_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="7" name="revoked_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="replace_by_token_id" nullable="true" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="9" name="session_expires_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="family_id" nullable="false" remarks="Identificador da família de tokens associada a uma sessão. Permite agrupar tokens gerados durante as renovações de uma mesma sessão." size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="token_hash" nullable="false" remarks="Hash do token de renovação. Deve ser único e permite validar o token sem armazená-lo em texto puro." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="4" name="created_at" nullable="false" remarks="Data e hora de criação do token de renovação." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="5" name="expires_at" nullable="false" remarks="Data e hora em que o token de renovação expira e deixa de ser válido." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="6" name="used_at" nullable="true" remarks="Data e hora em que o token foi utilizado para renovar a sessão. NULL indica que ainda não foi utilizado." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="7" name="revoked_at" nullable="true" remarks="Data e hora em que o token foi revogado. NULL indica que não há registro de revogação." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="replace_by_token_id" nullable="true" remarks="Identificador do token de renovação que substituiu este token durante o processo de rotação. NULL indica que não há um token substituto registrado." size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="9" name="session_expires_at" nullable="false" remarks="Data e hora limite de expiração da sessão, independentemente das renovações individuais do token." size="26" type="timestamp" typeCode="93"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="refresh_token_pkey" unique="true">
             <column ascending="true" name="id"/>
@@ -331,16 +331,16 @@
             <column ascending="true" name="user_id"/>
          </index>
       </table>
-      <table name="subjects" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="subjects" remarks="Cadastro de assuntos jurídicos dos escritórios de advocacia. Os assuntos podem ser associados aos processos para classificá-los e facilitar sua organização e consulta." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do assunto, armazenado no formato UUID." size="2147483647" type="uuid" typeCode="1111">
             <child column="subject_id" foreignKey="process_subjects_subject_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="process_subjects"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="name" nullable="false" remarks="Nome ou descrição do assunto jurídico utilizado para classificar processos." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="office_id" nullable="false" remarks="Identificador do escritório ao qual o assunto pertence. Referencia a tabela offices." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="subjects_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
          </column>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="3" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="4" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="3" name="created_at" nullable="false" remarks="Data e hora de criação do registro do assunto." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="4" name="updated_at" nullable="false" remarks="Data e hora da última atualização do registro do assunto." size="26" type="timestamp" typeCode="93"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="subjects_pkey" unique="true">
             <column ascending="true" name="id"/>
@@ -356,16 +356,16 @@
             <column ascending="true" name="name"/>
          </index>
       </table>
-      <table name="system_setup" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="10" type="int4" typeCode="4"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="1" name="completed_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+      <table name="system_setup" remarks="Armazena o estado da configuração inicial do sistema, permitindo identificar se o processo de configuração do primeiro administrador foi concluído." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador do registro de configuração do sistema." size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="1" name="completed_at" nullable="false" remarks="Data e hora em que a configuração inicial do sistema foi concluída." size="26" type="timestamp" typeCode="93"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="system_setup_pkey" unique="true">
             <column ascending="true" name="id"/>
          </index>
       </table>
-      <table name="users" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="users" remarks="Armazena os usuários cadastrados nos escritórios de advocacia, incluindo advogados, secretários e administradores. Cada usuário está vinculado a um escritório e possui um papel que determina suas permissões no sistema." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do usuário (UUID)." size="2147483647" type="uuid" typeCode="1111">
             <child column="user_id" foreignKey="audit_logs_user_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="audit_logs"/>
             <child column="created_by_id" foreignKey="clients_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
             <child column="responsible_lawyer_id" foreignKey="clients_responsible_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
@@ -379,17 +379,17 @@
             <child column="responsible_lawyer_id" foreignKey="processes_responsible_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
             <child column="user_id" foreignKey="refresh_token_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="refresh_token"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="email" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="password_hash" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="4" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="5" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="true" digits="0" id="6" name="is_active" nullable="false" remarks="" size="1" type="bool" typeCode="-7"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="7" name="password_setup_completed_at" nullable="true" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="name" nullable="false" remarks="Nome completo do usuário." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="email" nullable="false" remarks="Endereço de e-mail do usuário. Deve ser único no sistema." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="password_hash" nullable="false" remarks="Hash da senha do usuário, gerado utilizando Argon2. Nunca armazena a senha em texto puro." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="4" name="created_at" nullable="false" remarks="Data e hora de criação do registro do usuário." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="5" name="updated_at" nullable="false" remarks="Data e hora da última atualização do registro do usuário." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="true" digits="0" id="6" name="is_active" nullable="false" remarks="Indica se o usuário está ativo no sistema. Valores: true (ativo) e false (inativo)." size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="7" name="password_setup_completed_at" nullable="true" remarks="Data e hora em que o usuário concluiu a configuração inicial de sua senha. NULL indica que a configuração ainda não foi concluída." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="office_id" nullable="false" remarks="Identificador do escritório ao qual o usuário pertence." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="users_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="role" nullable="false" remarks="" size="2147483647" type="user_role" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="role" nullable="false" remarks="Papel do usuário no sistema. Valores: ADMIN (administrador), LAWYER (advogado) e SECRETARY (secretário)." size="2147483647" type="user_role" typeCode="12"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="users_pkey" unique="true">
             <column ascending="true" name="id"/>
