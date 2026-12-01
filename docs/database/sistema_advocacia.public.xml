@@ -263,29 +263,29 @@
             <column ascending="true" name="subject_id"/>
          </index>
       </table>
-      <table name="processes" remarks="" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+      <table name="processes" remarks="Armazena os processos judiciais cadastrados nos escritórios de advocacia. Cada processo está associado a um cliente, a um advogado responsável e a um escritório." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do processo, gerado automaticamente no formato UUID." size="2147483647" type="uuid" typeCode="1111">
             <child column="process_id" foreignKey="process_subjects_process_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="process_subjects"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cnj" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="status" nullable="false" remarks="" size="2147483647" type="process_status" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="class" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="court" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="district" nullable="true" remarks="" size="2147483647" type="text" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="client_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cnj" nullable="false" remarks="Número único de identificação do processo judicial no padrão CNJ, composto por 20 dígitos e armazenado sem pontuação. Sua unicidade é garantida dentro de cada escritório." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="status" nullable="false" remarks="Situação atual do processo judicial, definida pelo tipo enumerado process_status." size="2147483647" type="process_status" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="class" nullable="true" remarks="Classe processual, utilizada para identificar a classificação jurídica do processo. Campo opcional." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="court" nullable="true" remarks="Tribunal ao qual o processo judicial está vinculado. Campo opcional." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="district" nullable="true" remarks="Comarca ou distrito judicial associado ao processo. Campo opcional." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="client_id" nullable="false" remarks="Identificador do cliente ao qual o processo está vinculado. Referencia a tabela clients." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="processes_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="responsible_lawyer_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="responsible_lawyer_id" nullable="false" remarks="Identificador do advogado responsável pelo processo. Referencia a tabela users. Deve corresponder ao advogado responsável pelo cliente vinculado." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="processes_responsible_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="office_id" nullable="false" remarks="Identificador do escritório ao qual o processo pertence. Utilizado para garantir o isolamento dos dados entre escritórios." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="processes_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="created_by_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="created_by_id" nullable="false" remarks="Identificador do usuário que realizou o cadastro do processo. Pode ser diferente do advogado responsável. Referencia a tabela users." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="processes_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
-         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="10" name="created_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
-         <column autoUpdated="false" defaultValue="null" digits="3" id="11" name="updated_at" nullable="false" remarks="" size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="10" name="created_at" nullable="false" remarks="Data e horário em que o registro do processo foi criado. Preenchido automaticamente na inserção." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="11" name="updated_at" nullable="false" remarks="Data e horário da última atualização do registro. Atualizado automaticamente pelo Prisma." size="26" type="timestamp" typeCode="93"/>
          <primaryKey column="id" sequenceNumberInPK="1"/>
          <index name="processes_pkey" unique="true">
             <column ascending="true" name="id"/>

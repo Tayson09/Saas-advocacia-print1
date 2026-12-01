@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER no .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
       SCHEMASPY_USER: ${SCHEMASPY_USER:?Defina SCHEMASPY_USER no .env}
-      SCHEMASPY_PASSWORD: ${SCHEMASPY_PASSWORD?:Defina SCHEMASPY_PASSWORD no .env}
+      SCHEMASPY_PASSWORD: ${SCHEMASPY_PASSWORD:?Defina SCHEMASPY_PASSWORD no .env}
 
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
@@ -52,5 +52,16 @@ services:
       - -p
       - ${SCHEMASPY_PASSWORD}
       - vizjs
+
+  chartdb:
+    image: ghcr.io/chartdb/chartdb:latest
+    profiles:
+      - docs
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      DISABLE_ANALYTICS: "true"
+      
 volumes:
   postgres_data:

@@ -1410,7 +1410,7 @@
         "nullable": "",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Identificador único do processo, gerado automaticamente no formato UUID.</p>"
     },
     {
         "tableName": "processes",
@@ -1424,7 +1424,7 @@
         "nullable": "",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Número único de identificação do processo judicial no padrão CNJ, composto por 20 dígitos e armazenado sem pontuação. Sua unicidade é garantida dentro de cada escritório.</p>"
     },
     {
         "tableName": "processes",
@@ -1438,7 +1438,7 @@
         "nullable": "",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Situação atual do processo judicial, definida pelo tipo enumerado process_status.</p>"
     },
     {
         "tableName": "processes",
@@ -1452,7 +1452,7 @@
         "nullable": "√",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Classe processual, utilizada para identificar a classificação jurídica do processo. Campo opcional.</p>"
     },
     {
         "tableName": "processes",
@@ -1466,7 +1466,7 @@
         "nullable": "√",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Tribunal ao qual o processo judicial está vinculado. Campo opcional.</p>"
     },
     {
         "tableName": "processes",
@@ -1480,7 +1480,7 @@
         "nullable": "√",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Comarca ou distrito judicial associado ao processo. Campo opcional.</p>"
     },
     {
         "tableName": "processes",
@@ -1494,7 +1494,7 @@
         "nullable": "",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Identificador do cliente ao qual o processo está vinculado. Referencia a tabela clients.</p>"
     },
     {
         "tableName": "processes",
@@ -1508,7 +1508,7 @@
         "nullable": "",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Identificador do advogado responsável pelo processo. Referencia a tabela users. Deve corresponder ao advogado responsável pelo cliente vinculado.</p>"
     },
     {
         "tableName": "processes",
@@ -1522,7 +1522,7 @@
         "nullable": "",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Identificador do escritório ao qual o processo pertence. Utilizado para garantir o isolamento dos dados entre escritórios.</p>"
     },
     {
         "tableName": "processes",
@@ -1536,7 +1536,7 @@
         "nullable": "",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Identificador do usuário que realizou o cadastro do processo. Pode ser diferente do advogado responsável. Referencia a tabela users.</p>"
     },
     {
         "tableName": "processes",
@@ -1550,7 +1550,7 @@
         "nullable": "",
         "autoUpdated": "",
         "defaultValue": "CURRENT_TIMESTAMP",
-        "comments": ""
+        "comments": "<p>Data e horário em que o registro do processo foi criado. Preenchido automaticamente na inserção.</p>"
     },
     {
         "tableName": "processes",
@@ -1564,7 +1564,7 @@
         "nullable": "",
         "autoUpdated": "",
         "defaultValue": "null",
-        "comments": ""
+        "comments": "<p>Data e horário da última atualização do registro. Atualizado automaticamente pelo Prisma.</p>"
     },
     {
         "tableName": "refresh_token",
