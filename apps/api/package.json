@@ -15,12 +15,7 @@
     "db:create:only": "prisma migrate dev --create-only",
     "db:studio": "prisma studio",
     "db:reset": "tsx --env-file=.env prisma/reset.ts",
-    "db:psql": "tsx --env-file=.env src/config/psql.ts",
-    "docs:db": "docker compose --env-file ../../.env -f ../../infrastructure/docker-compose.yml --profile docs run --rm schemaspy",
-    "docs:chartdb": "docker compose --env-file ../../.env -f ../../infrastructure/docker-compose.yml up -d chartdb",
-    "docs:export-chartdb": "powershell -ExecutionPolicy Bypass -File ./export-chartdb.ps1",
-    "docs:chartdb:stop": "docker compose --env-file ../../.env -f ../../infrastructure/docker-compose.yml stop chartdb"
-    
+    "db:psql": "tsx --env-file=.env src/config/psql.ts"
   },
   "keywords": [],
   "author": "",
@@ -30,7 +25,7 @@
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "@scalar/express-api-reference": "^0.10.35",
-    "@supabase/supabase-js": "^2.119.2",
+    "@supabase/supabase-js": "^3.0.0-next.29",
     "argon2": "^0.45.1",
     "cors": "^2.8.6",
     "dotenv": "^18.0.7",
