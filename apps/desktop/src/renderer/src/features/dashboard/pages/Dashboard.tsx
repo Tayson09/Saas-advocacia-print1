@@ -1,6 +1,6 @@
 import './Dashboard.css'
 import { useNavigate } from 'react-router-dom'
-import { Link2, Users, UserPlus } from 'lucide-react'
+import { Gavel, Link2, Users, UserPlus } from 'lucide-react'
 import AppLayout from '../../../components/layout/AppLayout'
 import Button from '../../../components/ui/Button'
 import { useAuth } from '../../auth/context'
@@ -29,6 +29,18 @@ function Dashboard(): React.JSX.Element {
           </div>
           <Button leftIcon={<Users size={16} />} onClick={() => navigate('/clientes')}>
             Gerenciar clientes
+          </Button>
+        </div>
+
+        <div className="dashboard__card">
+          <div>
+            <strong className="dashboard__card-title">Processos judiciais</strong>
+            <p className="dashboard__card-text">
+              Cadastre e acompanhe os processos judiciais do escritório.
+            </p>
+          </div>
+          <Button leftIcon={<Gavel size={16} />} onClick={() => navigate('/processos')}>
+            Gerenciar processos
           </Button>
         </div>
 
