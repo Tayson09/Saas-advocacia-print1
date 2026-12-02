@@ -227,6 +227,7 @@ function CadastroCliente(): React.JSX.Element {
               value={form.responsibleLawyerId}
               onChange={(value) => setField('responsibleLawyerId', value)}
               error={errors.responsibleLawyerId}
+              searchable={lawyers.length > 4}
             />
             <Input
               label={isCompany ? 'Razão social' : 'Nome completo'}

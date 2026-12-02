@@ -17,9 +17,20 @@ body {
   user-select: none;
 }
 
-/* esconde scrollbar em todo o app (Electron — app nativo) */
+/* scrollbar discreta para áreas de conteúdo */
 ::-webkit-scrollbar {
-  display: none;
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted-light);
 }
 
 #root {

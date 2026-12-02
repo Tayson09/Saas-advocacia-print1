@@ -1,50 +1,130 @@
 .dashboard {
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .dashboard__head {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.dashboard__eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: var(--space-1);
 }
 
 .dashboard__title {
-  font-size: 26px;
-  font-weight: 600;
+  font-size: 28px;
+  font-weight: 700;
   color: var(--color-text);
+  line-height: 1.2;
 }
 
 .dashboard__subtitle {
+  margin-top: var(--space-1);
   font-size: 14px;
   color: var(--color-muted);
 }
 
-.dashboard__card {
+/* ── Grade de módulos ─────────────────────────────── */
+.dashboard__grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.dashboard__grid--2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.dashboard__grid--4 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (min-width: 1200px) {
+  .dashboard__grid--4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ── Card de módulo ───────────────────────────────── */
+.dash-card {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-4);
   padding: var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: box-shadow var(--transition-base), transform var(--transition-base), border-color var(--transition-base);
 }
 
-.dashboard__card-title {
+.dash-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+.dash-card--admin {
+  background: linear-gradient(135deg, #f8faff 0%, #f0f4ff 100%);
+  border-color: #d0deff;
+}
+
+.dash-card--admin:hover {
+  border-color: var(--color-primary);
+}
+
+.dash-card__icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+.dash-card--admin .dash-card__icon-wrap {
+  background: rgba(37, 99, 235, 0.10);
+  color: var(--color-primary);
+}
+
+.dash-card__body {
+  flex: 1;
+}
+
+.dash-card__title {
   display: block;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--color-label);
+  margin-bottom: var(--space-1);
 }
 
-.dashboard__card-text {
-  margin-top: 4px;
+.dash-card__desc {
   font-size: 13px;
   color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.dash-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-top: auto;
 }

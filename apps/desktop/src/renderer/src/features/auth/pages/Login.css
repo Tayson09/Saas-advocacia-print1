@@ -1,14 +1,14 @@
 .login {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: var(--space-6);
   width: min(440px, calc(100% - 32px));
 }
 
 .login__form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-4);
 }
 
 .login__preferences {
@@ -22,54 +22,50 @@
   border: none;
   padding: 0;
   cursor: pointer;
+  font-family: inherit;
   font-size: 13px;
   font-weight: 500;
-  color: var(--color-primary, #1e40af);
+  color: var(--color-primary);
   text-decoration: none;
+  transition: color var(--transition-fast);
 }
 
 .login__forgot:hover {
+  color: var(--color-primary-hover);
   text-decoration: underline;
 }
 
 .login__first-access {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-top: 28px;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
   border-top: 1px solid var(--color-border);
 }
 
 .login__first-access-intro {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .login__first-access-title {
   font-size: 14px;
   font-weight: 600;
-  line-height: 150%;
   color: var(--color-label);
 }
 
 .login__first-access-text {
   font-size: 13px;
-  font-weight: 400;
-  line-height: 150%;
   color: var(--color-muted);
+  line-height: 1.5;
 }
 
 .login__security-note {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   font-size: 11px;
-  line-height: 13px;
   color: var(--color-muted);
-}
-
-.login__security-note svg {
-  stroke: var(--color-muted);
 }

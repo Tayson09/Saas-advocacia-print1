@@ -5,51 +5,65 @@
   background: var(--color-bg);
 }
 
-/* painel lateral azul-marinho */
+/* ── Painel lateral ────────────────────────────────── */
 .auth-panel {
   flex-shrink: 0;
-  width: 380px;
+  width: 400px;
   background: var(--color-panel);
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  overflow: hidden;
 }
 
-/* bloco central da marca */
+/* padrão decorativo de fundo */
+.auth-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(37, 99, 235, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(37, 99, 235, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
 .auth-panel__brand {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0;
   text-align: center;
+  padding: var(--space-6);
 }
 
 .auth-panel__name {
   margin: 20px 0 0;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
-  letter-spacing: 5px;
+  letter-spacing: 6px;
   color: #ffffff;
   line-height: 1;
 }
 
 .auth-panel__divider {
-  width: 36px;
+  width: 32px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.25);
-  margin: 14px auto;
+  background: rgba(255, 255, 255, 0.20);
+  margin: 16px auto;
 }
 
 .auth-panel__tagline {
   margin: 0;
   font-size: 10px;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.4);
-  letter-spacing: 2px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.35);
+  letter-spacing: 2.5px;
   text-transform: uppercase;
 }
 
-/* área de conteúdo à direita do painel */
+/* ── Área de conteúdo ──────────────────────────────── */
 .auth-content {
   flex: 1;
   display: flex;
@@ -58,6 +72,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  background: var(--color-bg);
 }
 
 /* header utility */
@@ -66,15 +81,16 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 40px;
-  height: 72px;
-  padding: 0 48px;
+  gap: 32px;
+  height: 64px;
+  padding: 0 var(--space-7);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .auth-header__item {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   font-size: 12px;
   line-height: 15px;
   color: var(--color-muted);
@@ -83,19 +99,31 @@
 .auth-header__help {
   font-weight: 500;
   text-decoration: none;
-  /* reset de botão: herda a aparência do item do header */
   font-family: inherit;
   background: transparent;
   border: none;
   padding: 0;
   cursor: pointer;
+  transition: color var(--transition-fast);
 }
 
 .auth-header__help:hover {
   color: var(--color-text);
 }
 
-/* conteúdo do modal "Precisa de ajuda?" */
+/* conteúdo central */
+.auth-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  min-height: 0;
+  padding: var(--space-6) 0;
+  overflow-y: auto;
+}
+
+/* modal de ajuda */
 .auth-help {
   display: flex;
   flex-direction: column;
@@ -105,12 +133,16 @@
 .auth-help__intro {
   margin: 0;
   color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .auth-help__item {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .auth-help__item svg {
@@ -119,42 +151,32 @@
   color: var(--color-primary);
 }
 
-/* conteúdo central — scrollável internamente sem barra visível */
-.auth-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* "safe center": centraliza quando cabe, mas alinha ao topo quando o
-     conteúdo é maior que a área — evita que o formulário seja cortado e
-     mantém o scroll acessível quando todos os erros são exibidos */
-  justify-content: safe center;
-  min-height: 0;
-  padding: 20px 0;
-  overflow-y: auto;
-}
-
 /* footer legal */
 .auth-footer {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
-  padding: 0 48px;
+  height: 56px;
+  padding: 0 var(--space-7);
   font-size: 11px;
-  line-height: 13px;
   color: var(--color-muted);
+  border-top: 1px solid var(--color-border);
 }
 
 .auth-footer__links {
   display: inline-flex;
-  gap: 24px;
+  gap: 20px;
 }
 
 .auth-footer__links a {
   color: var(--color-muted);
   text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.auth-footer__links a:hover {
+  color: var(--color-primary);
 }
 
 /* telas estreitas: oculta o painel lateral */

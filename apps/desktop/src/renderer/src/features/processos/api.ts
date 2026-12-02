@@ -2,7 +2,7 @@ import { apiRequest } from '../../lib/http'
 
 // Contrato do backend:
 //   POST /api/process       -> cria processo
-//   GET  /api/process       -> lista processos (apenas ADMIN)
+//   GET  /api/process       -> lista processos (filtrado por perfil: ADMIN vê todos, LAWYER vê os seus, SECRETARY vê dos advogados vinculados)
 
 export type ProcessStatus = 'ACTIVE' | 'ARCHIVED' | 'SUSPENDED' | 'CLOSED'
 
