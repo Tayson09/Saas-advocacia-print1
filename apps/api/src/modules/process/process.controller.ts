@@ -23,6 +23,7 @@ export const ProcessController = {
     const processes = await ProcessService.listAll(
       res.locals.officeId,
       res.locals.role,
+      res.locals.userId,
     );
 
     return res.status(StatusCodes.OK).json({

@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { authenticate } from "../../middlewares/authenticate.js";
-import { requireAdmin } from "../../middlewares/requireAdmin.js";
 import { validate } from "../../middlewares/validate.js";
 import { ProcessController } from "./process.controller.js";
 import { processSchema } from "./process.schema.js";
@@ -14,6 +13,6 @@ router.post(
   ProcessController.create,
 );
 
-router.get("/", authenticate, requireAdmin, ProcessController.listAll);
+router.get("/", authenticate, ProcessController.listAll);
 
 export default router;

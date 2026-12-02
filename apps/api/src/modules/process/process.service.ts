@@ -116,15 +116,22 @@ export const ProcessService = {
     );
   },
 
-  async listAll(officeId: string, role: UserRole) {
-    if (role !== "ADMIN") {
-      throw new AppError(
-        "Apenas administradores podem consultar todos os processos do escritório.",
-        StatusCodes.FORBIDDEN,
-        "PROCESS_LIST_FORBIDDEN",
-      );
+  async listAll(officeId: string, role: UserRole, userId: string) {
+    if (role === "ADMIN") {
+      return ProcessRepository.findAllByOffice(officeId);
     }
 
-    return ProcessRepository.findAllByOffice(officeId);
+    if (role === "LAWYER") {
+      return ProcessRepository.findAllByLawyer(officeId, userId);
+    }
+
+    // SECRETARY: processos dos advogados com vínculo ativo
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const lawyerIds = await linkRepository.findActiveLawyerIds(userId, today);
+
+    if (lawyerIds.length === 0) return [];
+
+    return ProcessRepository.findAllByLawyerIds(officeId, lawyerIds);
   },
 };

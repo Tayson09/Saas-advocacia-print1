@@ -131,21 +131,37 @@ export const ProcessRepository = {
 
   async findAllByOffice(officeId: string, db: DbClient = defaultDb) {
     return db.process.findMany({
-      where: {
-        officeId,
-      },
+      where: { officeId },
       include: {
         client: true,
         responsibleLawyer: true,
-        subjects: {
-          include: {
-            subject: true,
-          },
-        },
+        subjects: { include: { subject: true } },
       },
-      orderBy: {
-        createdAt: "desc",
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  async findAllByLawyer(officeId: string, lawyerId: string, db: DbClient = defaultDb) {
+    return db.process.findMany({
+      where: { officeId, responsibleLawyerId: lawyerId },
+      include: {
+        client: true,
+        responsibleLawyer: true,
+        subjects: { include: { subject: true } },
       },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  async findAllByLawyerIds(officeId: string, lawyerIds: string[], db: DbClient = defaultDb) {
+    return db.process.findMany({
+      where: { officeId, responsibleLawyerId: { in: lawyerIds } },
+      include: {
+        client: true,
+        responsibleLawyer: true,
+        subjects: { include: { subject: true } },
+      },
+      orderBy: { createdAt: "desc" },
     });
   },
 };
