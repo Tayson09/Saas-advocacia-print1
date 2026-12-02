@@ -1,78 +1,97 @@
 import './Dashboard.css'
 import { useNavigate } from 'react-router-dom'
-import { Gavel, Link2, Users, UserPlus } from 'lucide-react'
+import { Gavel, Link2, Users, UserPlus, ArrowRight } from 'lucide-react'
 import AppLayout from '../../../components/layout/AppLayout'
-import Button from '../../../components/ui/Button'
 import { useAuth } from '../../auth/context'
+
+interface ModuleCardProps {
+  icon: React.ReactNode
+  title: string
+  description: string
+  action: string
+  onClick: () => void
+  variant?: 'default' | 'admin'
+}
+
+function ModuleCard({ icon, title, description, action, onClick, variant = 'default' }: ModuleCardProps): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      className={['dash-card', variant === 'admin' ? 'dash-card--admin' : ''].filter(Boolean).join(' ')}
+      onClick={onClick}
+    >
+      <div className="dash-card__icon-wrap">{icon}</div>
+      <div className="dash-card__body">
+        <strong className="dash-card__title">{title}</strong>
+        <p className="dash-card__desc">{description}</p>
+      </div>
+      <span className="dash-card__action">
+        {action}
+        <ArrowRight size={15} />
+      </span>
+    </button>
+  )
+}
 
 function Dashboard(): React.JSX.Element {
   const { user } = useAuth()
   const navigate = useNavigate()
   const isAdmin = user?.role === 'ADMIN'
 
+  const firstName = user?.name?.trim().split(/\s+/)[0] ?? 'seja bem-vindo'
+
   return (
     <AppLayout>
       <div className="dashboard">
         <header className="dashboard__head">
-          <h1 className="dashboard__title">Painel</h1>
-          <p className="dashboard__subtitle">
-            Seu espaço de trabalho no Verum. Novos módulos aparecerão aqui em breve.
-          </p>
+          <div>
+            <p className="dashboard__eyebrow">Painel</p>
+            <h1 className="dashboard__title">Olá, {firstName}.</h1>
+            <p className="dashboard__subtitle">
+              Acesse os módulos do Verum abaixo.
+            </p>
+          </div>
         </header>
 
-        <div className="dashboard__card">
-          <div>
-            <strong className="dashboard__card-title">Clientes e documentos</strong>
-            <p className="dashboard__card-text">
-              Cadastre clientes do escritório e anexe seus documentos (PDF ou DOCX).
-            </p>
-          </div>
-          <Button leftIcon={<Users size={16} />} onClick={() => navigate('/clientes')}>
-            Gerenciar clientes
-          </Button>
+        <div className={['dashboard__grid', isAdmin ? 'dashboard__grid--4' : 'dashboard__grid--2'].join(' ')}>
+          <ModuleCard
+            icon={<Users size={22} />}
+            title="Clientes"
+            description="Cadastre e gerencie clientes do escritório e seus documentos."
+            action="Acessar"
+            onClick={() => navigate('/clientes')}
+          />
+
+          <ModuleCard
+            icon={<Gavel size={22} />}
+            title="Processos"
+            description="Acompanhe os processos judiciais cadastrados no escritório."
+            action="Acessar"
+            onClick={() => navigate('/processos')}
+          />
+
+          {isAdmin && (
+            <>
+              <ModuleCard
+                icon={<UserPlus size={22} />}
+                title="Usuários"
+                description="Adicione advogados e secretários à equipe do escritório."
+                action="Gerenciar"
+                onClick={() => navigate('/usuarios/novo')}
+                variant="admin"
+              />
+
+              <ModuleCard
+                icon={<Link2 size={22} />}
+                title="Vínculos"
+                description="Defina quais secretários apoiam cada advogado."
+                action="Gerenciar"
+                onClick={() => navigate('/vinculos')}
+                variant="admin"
+              />
+            </>
+          )}
         </div>
-
-        <div className="dashboard__card">
-          <div>
-            <strong className="dashboard__card-title">Processos judiciais</strong>
-            <p className="dashboard__card-text">
-              Cadastre e acompanhe os processos judiciais do escritório.
-            </p>
-          </div>
-          <Button leftIcon={<Gavel size={16} />} onClick={() => navigate('/processos')}>
-            Gerenciar processos
-          </Button>
-        </div>
-
-        {isAdmin && (
-          <>
-            <div className="dashboard__card">
-              <div>
-                <strong className="dashboard__card-title">Gestão de usuários</strong>
-                <p className="dashboard__card-text">
-                  Adicione advogados(as) e secretários(as) à equipe do escritório.
-                </p>
-              </div>
-              <Button leftIcon={<UserPlus size={16} />} onClick={() => navigate('/usuarios/novo')}>
-                Cadastrar usuário
-              </Button>
-            </div>
-
-            <div className="dashboard__card">
-              <div>
-                <strong className="dashboard__card-title">
-                  Vínculos advogado(a) ↔ secretário(a)
-                </strong>
-                <p className="dashboard__card-text">
-                  Defina quais secretários(as) apoiam cada advogado(a) do escritório.
-                </p>
-              </div>
-              <Button leftIcon={<Link2 size={16} />} onClick={() => navigate('/vinculos')}>
-                Gerenciar vínculos
-              </Button>
-            </div>
-          </>
-        )}
       </div>
     </AppLayout>
   )

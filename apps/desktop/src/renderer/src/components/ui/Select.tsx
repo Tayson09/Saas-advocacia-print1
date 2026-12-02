@@ -1,6 +1,6 @@
 import './Select.css'
 import { ReactNode, useEffect, useId, useRef, useState } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, Search } from 'lucide-react'
 
 export interface SelectOption {
   value: string
@@ -13,19 +13,16 @@ interface SelectProps {
   hint?: string
   required?: boolean
   options: SelectOption[]
-  // texto exibido quando nada foi escolhido
   placeholder?: string
   value: string
   onChange: (value: string) => void
-  // chamado quando o foco sai do componente (usado para validação no blur)
   onBlur?: () => void
   leftIcon?: ReactNode
   id?: string
   className?: string
+  searchable?: boolean
 }
 
-// caixa de seleção customizada (combobox) — substitui o <select> nativo para
-// manter a identidade visual do sistema e um dropdown estilizado
 function Select({
   label,
   error,
@@ -38,27 +35,39 @@ function Select({
   onBlur,
   leftIcon,
   id,
-  className
+  className,
+  searchable = false
 }: SelectProps): React.JSX.Element {
   const autoId = useId()
   const selectId = id ?? autoId
   const labelId = `${selectId}-label`
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
+  const [search, setSearch] = useState('')
   const rootRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
 
   const selected = options.find((o) => o.value === value)
   const describedBy = error ? `${selectId}-error` : hint ? `${selectId}-hint` : undefined
 
+  const filtered = searchable && search.trim()
+    ? options.filter((o) => o.label.toLowerCase().includes(search.trim().toLowerCase()))
+    : options
+
   function close(): void {
     setOpen(false)
     setActiveIndex(-1)
+    setSearch('')
   }
 
   function openList(): void {
     setOpen(true)
     const current = options.findIndex((o) => o.value === value)
     setActiveIndex(current >= 0 ? current : 0)
+    // foca o campo de pesquisa ao abrir
+    if (searchable) {
+      setTimeout(() => searchRef.current?.focus(), 10)
+    }
   }
 
   function choose(next: string): void {
@@ -67,7 +76,6 @@ function Select({
     onBlur?.()
   }
 
-  // fecha ao clicar fora e avisa o blur para a validação
   useEffect(() => {
     if (!open) return
     function onDocPointerDown(event: MouseEvent): void {
@@ -79,6 +87,12 @@ function Select({
     document.addEventListener('mousedown', onDocPointerDown)
     return () => document.removeEventListener('mousedown', onDocPointerDown)
   }, [open, onBlur])
+
+  // recalcula activeIndex ao filtrar
+  useEffect(() => {
+    if (!open) return
+    setActiveIndex(filtered.length > 0 ? 0 : -1)
+  }, [search])
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLButtonElement>): void {
     if (!open) {
@@ -92,13 +106,28 @@ function Select({
       close()
     } else if (event.key === 'ArrowDown') {
       event.preventDefault()
-      setActiveIndex((i) => Math.min(options.length - 1, i + 1))
+      setActiveIndex((i) => Math.min(filtered.length - 1, i + 1))
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       setActiveIndex((i) => Math.max(0, i - 1))
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      if (activeIndex >= 0) choose(options[activeIndex].value)
+      if (activeIndex >= 0 && filtered[activeIndex]) choose(filtered[activeIndex].value)
+    }
+  }
+
+  function handleSearchKeyDown(event: React.KeyboardEvent<HTMLInputElement>): void {
+    if (event.key === 'Escape') {
+      close()
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveIndex((i) => Math.min(filtered.length - 1, i + 1))
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveIndex((i) => Math.max(0, i - 1))
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      if (activeIndex >= 0 && filtered[activeIndex]) choose(filtered[activeIndex].value)
     }
   }
 
@@ -130,43 +159,63 @@ function Select({
           onClick={() => (open ? close() : openList())}
           onKeyDown={handleKeyDown}
           onBlur={() => {
-            // blur real (não ao abrir a lista): dispara validação
             if (!open) onBlur?.()
           }}
         >
           {leftIcon && <span className="ui-select__icon">{leftIcon}</span>}
           <span className="ui-select__value">{selected ? selected.label : placeholder}</span>
-          <ChevronDown size={18} className="ui-select__chevron" />
+          <ChevronDown size={16} className="ui-select__chevron" />
         </button>
 
         {open && (
-          <ul className="ui-select__list" role="listbox" aria-labelledby={label ? labelId : undefined}>
-            {options.map((option, index) => {
-              const isSelected = option.value === value
-              const isActive = index === activeIndex
-              return (
-                <li
-                  key={option.value}
-                  role="option"
-                  aria-selected={isSelected}
-                  className={[
-                    'ui-select__option',
-                    isActive ? 'ui-select__option--active' : '',
-                    isSelected ? 'ui-select__option--selected' : ''
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  // evita o blur do botão antes do clique registrar a escolha
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => choose(option.value)}
-                >
-                  <span>{option.label}</span>
-                  {isSelected && <Check size={16} />}
-                </li>
-              )
-            })}
-          </ul>
+          <div className="ui-select__dropdown">
+            {searchable && (
+              <div className="ui-select__search-wrap">
+                <Search size={14} className="ui-select__search-icon" />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  className="ui-select__search"
+                  placeholder="Buscar..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={handleSearchKeyDown}
+                  onMouseDown={(e) => e.stopPropagation()}
+                />
+              </div>
+            )}
+
+            <ul className="ui-select__list" role="listbox" aria-labelledby={label ? labelId : undefined}>
+              {filtered.length === 0 ? (
+                <li className="ui-select__empty">Nenhum resultado</li>
+              ) : (
+                filtered.map((option, index) => {
+                  const isSelected = option.value === value
+                  const isActive = index === activeIndex
+                  return (
+                    <li
+                      key={option.value}
+                      role="option"
+                      aria-selected={isSelected}
+                      className={[
+                        'ui-select__option',
+                        isActive ? 'ui-select__option--active' : '',
+                        isSelected ? 'ui-select__option--selected' : ''
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => choose(option.value)}
+                    >
+                      <span>{option.label}</span>
+                      {isSelected && <Check size={15} />}
+                    </li>
+                  )
+                })
+              )}
+            </ul>
+          </div>
         )}
       </div>
 

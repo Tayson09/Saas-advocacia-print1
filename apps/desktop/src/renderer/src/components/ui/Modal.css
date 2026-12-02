@@ -6,16 +6,17 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
 }
 
 .ui-modal {
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
 
@@ -30,7 +31,7 @@
 
 .ui-modal__title {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-label);
 }
@@ -39,12 +40,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-1);
+  width: 28px;
+  height: 28px;
   color: var(--color-muted);
   background: transparent;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .ui-modal__close:hover {
@@ -54,7 +57,7 @@
 
 .ui-modal__body {
   padding: var(--space-5);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--color-text);
 }

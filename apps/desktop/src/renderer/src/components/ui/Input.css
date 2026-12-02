@@ -1,7 +1,18 @@
 .ui-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+}
+
+.ui-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-label);
+}
+
+.ui-label__required {
+  color: var(--color-danger);
+  margin-left: 1px;
 }
 
 .ui-input {
@@ -9,13 +20,15 @@
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  height: 48px;
+  height: 44px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  transition:
-    border-color 150ms,
-    box-shadow 150ms;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ui-input:hover {
+  border-color: var(--color-border-strong);
 }
 
 .ui-input:focus-within {
@@ -33,7 +46,8 @@
 
 .ui-input__icon {
   display: inline-flex;
-  color: var(--color-muted);
+  color: var(--color-muted-light);
+  flex-shrink: 0;
 }
 
 .ui-input__control {
@@ -43,11 +57,12 @@
   outline: none;
   background: transparent;
   color: var(--color-label);
+  font-family: inherit;
   font-size: 14px;
 }
 
 .ui-input__control::placeholder {
-  color: var(--color-muted);
+  color: var(--color-muted-light);
 }
 
 .ui-input__toggle {
@@ -56,6 +71,8 @@
   border: none;
   background: transparent;
   color: var(--color-muted);
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .ui-input__toggle:hover {
@@ -65,14 +82,17 @@
 .ui-input__valid {
   display: inline-flex;
   color: var(--color-success);
+  flex-shrink: 0;
 }
 
 .ui-field__error {
   font-size: 12px;
   color: var(--color-danger);
+  line-height: 1.4;
 }
 
 .ui-field__hint {
   font-size: 12px;
   color: var(--color-muted);
+  line-height: 1.4;
 }

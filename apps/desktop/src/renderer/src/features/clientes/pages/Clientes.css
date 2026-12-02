@@ -1,30 +1,32 @@
 .clientes {
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
 }
 
+/* ── Cabeçalho ─────────────────────────────────────── */
 .clientes__head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .clientes__back {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   margin-bottom: var(--space-2);
   padding: 0;
   background: none;
   border: none;
   color: var(--color-muted);
+  font-family: inherit;
   font-size: 13px;
   cursor: pointer;
+  transition: color var(--transition-fast);
 }
 
 .clientes__back:hover {
@@ -35,45 +37,48 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 26px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 700;
   color: var(--color-text);
 }
 
 .clientes__subtitle {
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 14px;
   color: var(--color-muted);
 }
 
+/* ── Busca ─────────────────────────────────────────── */
 .clientes__search {
-  max-width: 460px;
+  max-width: 520px;
 }
 
-/* ---- seções do formulário ---- */
-
+/* ── Formulário ────────────────────────────────────── */
 .clientes__form {
   gap: var(--space-5);
 }
 
 .clientes__section {
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-6);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
 }
 
 .clientes__section-title {
-  margin-bottom: var(--space-4);
-  font-size: 15px;
+  margin: 0 0 var(--space-4);
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-label);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .clientes__optional {
   font-weight: 400;
   color: var(--color-muted);
+  font-size: 12px;
 }
 
 .clientes__grid {
@@ -90,19 +95,19 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--space-3);
+  padding-top: var(--space-2);
 }
 
-/* ---- upload de documentos ---- */
-
+/* ── Upload de documentos ──────────────────────────── */
 .clientes__upload {
   display: flex;
   align-items: flex-end;
   gap: var(--space-4);
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-6);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
 }
 
 .clientes__upload-type {
@@ -110,13 +115,17 @@
   max-width: 320px;
 }
 
-/* ---- listas ---- */
-
+/* ── Lista de itens ────────────────────────────────── */
 .clientes__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 2px;
   list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
 }
 
 .clientes__item {
@@ -125,10 +134,16 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-bottom: 1px solid var(--color-border);
+  transition: background var(--transition-fast);
+}
+
+.clientes__item:last-child {
+  border-bottom: none;
+}
+
+.clientes__item:hover {
+  background: var(--color-surface-hover);
 }
 
 .clientes__item-main {
@@ -146,7 +161,7 @@
 
 .clientes__item-name {
   display: block;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-label);
   overflow: hidden;
@@ -157,7 +172,7 @@
 .clientes__item-meta {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-muted);
 }
 
@@ -165,12 +180,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
-  border-radius: var(--radius-md);
-  font-size: 12px;
+  border-radius: var(--radius-badge);
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.03em;
 }
 
 .clientes__badge--individual {
@@ -187,20 +203,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-badge);
   background: var(--color-info-bg);
   color: var(--color-info);
 }
 
-/* ---- estados vazios ---- */
-
+/* ── Estados vazios ────────────────────────────────── */
 .clientes__empty {
-  padding: var(--space-5);
+  padding: var(--space-6);
   color: var(--color-muted);
   text-align: center;
+  font-size: 14px;
 }
 
 .clientes__empty-card {
@@ -211,8 +227,8 @@
   padding: var(--space-7) var(--space-5);
   color: var(--color-muted);
   background: var(--color-surface);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-lg);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-xl);
 }
 
 .clientes__modal-text {
@@ -225,11 +241,9 @@
   .clientes__grid {
     grid-template-columns: 1fr;
   }
-
   .clientes__col-2 {
     grid-column: auto;
   }
-
   .clientes__upload {
     flex-direction: column;
     align-items: stretch;
