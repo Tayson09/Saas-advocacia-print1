@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DeadlineStatus } from "../../generated/prisma/enums.js";
+import { DeadlineType } from "../../generated/prisma/enums.js";
 
 const idParamsSchema = z.object({
   id: z.uuid("O ID informado não é um UUID válido"),
@@ -24,7 +24,7 @@ const deadlineFields = {
   description: z.string().trim().min(1, "A descrição não pode ser vazia.").nullish(),
   processId: requiredUuid("O ID do processo"),
   dueDate: requiredDate("A data de vencimento"),
-  type: z.enum(DeadlineStatus),
+  type: z.enum(DeadlineType),
   observation: z.string().trim().nullable().optional(),
   assignedToId: z.uuid().nullable().optional(),
 };
