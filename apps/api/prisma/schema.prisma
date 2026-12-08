@@ -40,6 +40,29 @@ enum ProcessStatus {
   @@map("process_status")
 }
 
+enum ClientType {
+  INDIVIDUAL
+  COMPANY
+}
+
+enum AddressType {
+  RESIDENTIAL
+  COMMERCIAL
+  OTHER
+}
+
+enum DeadlineType {
+  FATAL
+  AUDIENCE
+  DILIGENCE
+}
+
+enum DeadlineStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
 model User {
   id                       String                @id @default(uuid()) @db.Uuid
   officeId                 String                @map("office_id") @db.Uuid
@@ -62,6 +85,10 @@ model User {
   auditLogs                AuditLog[]
   createdClients           Client[]              @relation("ClientCreator")
   responsibleClients       Client[]              @relation("ClientResponsibleLawyer")
+
+  createdDeadlines Deadline[] @relation("DeadlineCreatedBy")
+  assignedDeadlines Deadline[] @relation("DeadlineAssignedTo")
+ 
   createdAt                DateTime              @default(now()) @map("created_at")
   updatedAt                DateTime              @updatedAt @map("updated_at")
 
@@ -152,17 +179,6 @@ model LawyerSecretaryLink {
   @@index([lawyerId, endDate])
   @@index([secretaryId, endDate])
   @@map("lawyer_secretary_links")
-}
-
-enum ClientType {
-  INDIVIDUAL
-  COMPANY
-}
-
-enum AddressType {
-  RESIDENTIAL
-  COMMERCIAL
-  OTHER
 }
 
 model Office {
@@ -310,6 +326,8 @@ model Process {
 
   subjects ProcessSubject[]
 
+  deadlines Deadline[]
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -345,4 +363,35 @@ model ProcessSubject {
 
   @@id([processId, subjectId])
   @@map("process_subjects")
+}
+
+model Deadline {
+  id String @id @default(uuid()) @db.Uuid
+  title String 
+  description String?
+  dueDate DateTime @db.Date @map("due_date")
+  type DeadlineType
+  status DeadlineStatus @default(PENDING)
+  observation String?
+  completedAt DateTime? @db.Date @map("completed_at")
+
+  processId String @db.Uuid @map("process_id")
+  process Process @relation(fields: [processId], references: [id], onDelete: Restrict)
+
+  createdById String @db.Uuid @map("created_by_id")
+  createdBy User @relation("DeadlineCreatedBy",fields: [createdById], references: [id])
+
+  assignedToId String? @db.Uuid @map("assigned_to_id")
+  assignedTo User? @relation("DeadlineAssignedTo", fields: [assignedToId], references: [id])
+
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+
+  @@index([processId])
+  @@index([dueDate])
+  @@index([status])
+
+  @@map("deadline")
 }
