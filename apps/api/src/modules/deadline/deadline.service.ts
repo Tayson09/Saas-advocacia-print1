@@ -1,0 +1,99 @@
+import { AppError } from "../../helpers/errors/app-error.js";
+import { StatusCodes } from "http-status-codes";
+import { DeadlineRepository } from "./deadline.repository.js";
+import { ProcessRepository } from "../process/process.repository.js";
+import { DeadlineInputCreate } from "./deadline.schema.js";
+import { UserRole } from "../../generated/prisma/enums.js";
+import { linkRepository } from "../lawyer-secretary-links/lawyer-secretary-links.repository.js";
+import normalizeDate from "../lawyer-secretary-links/lawyer-secretary-links.service.js";
+import { userRepository } from "../user/user.repositories.js";
+
+export const DeadlineService = {
+  async create(
+    data: DeadlineInputCreate,
+    createdById: string,
+    officeId: string,
+    userRole: UserRole,
+  ) {
+    const process = await ProcessRepository.findById(data.processId, officeId);
+
+    if (!process) {
+      throw new AppError(
+        "Processo não encontrado.",
+        StatusCodes.NOT_FOUND,
+        "PROCESS_NOT_FOUND",
+      );
+    }
+
+    let hasAccess = false;
+
+    if (userRole === "ADMIN" || userRole === "LAWYER") {
+      hasAccess = process.responsibleLawyerId === createdById;
+    }
+
+    if (userRole === "SECRETARY") {
+      hasAccess = !!(await linkRepository.hasActiveLink(
+        createdById,
+        process.responsibleLawyerId,
+        normalizeDate(),
+      ));
+    }
+
+    if (!hasAccess) {
+      throw new AppError(
+        "Você não tem permissão para cadastrar prazo deste processo.",
+        StatusCodes.FORBIDDEN,
+      );
+    }
+
+    if (data.assignedToId) {
+      const assignedUser = await userRepository.findActiveById(
+        data.assignedToId,
+        officeId,
+      );
+
+      if (!assignedUser) {
+        throw new AppError(
+          "Usuário responsável não encontrado ou inativo.",
+          StatusCodes.BAD_REQUEST,
+        );
+      }
+
+      let hasAssignmentPermission = false;
+
+      if (userRole === "SECRETARY") {
+        hasAssignmentPermission =
+          (assignedUser.role === "LAWYER" || assignedUser.role === "ADMIN") &&
+          assignedUser.id === process.responsibleLawyerId;
+      }
+
+      if (userRole === "LAWYER" || userRole === "ADMIN") {
+        hasAssignmentPermission =
+          assignedUser.role === "SECRETARY" &&
+          !!(await linkRepository.hasActiveLink(
+            assignedUser.id,
+            createdById,
+            normalizeDate(),
+          ));
+      }
+
+      if (!hasAssignmentPermission) {
+        throw new AppError(
+          "Você não tem permissão para atribuir este prazo a este usuário.",
+          StatusCodes.FORBIDDEN,
+        );
+      }
+    }
+
+    const today = normalizeDate();
+
+    if (data.dueDate < today) {
+      throw new AppError(
+        "A data de vencimento não pode ser anterior à data atual.",
+        StatusCodes.BAD_REQUEST,
+      );
+    }
+
+    return await DeadlineRepository.create(data, createdById);
+  },
+};

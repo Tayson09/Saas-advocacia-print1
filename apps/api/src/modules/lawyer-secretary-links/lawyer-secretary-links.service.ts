@@ -77,7 +77,7 @@ function ensureLinkHasStarted(link: LawyerSecretaryLink, today: Date): void {
   }
 }
 
-function normalizeDate(): Date {
+export default function normalizeDate(): Date {
   const date = new Date();
   date.setHours(0, 0, 0, 0);
   

@@ -7,10 +7,15 @@ export const DeadlineRepository = {
     createdById: string,
     db: DbClient = defaultDb,
   ) {
+    const assignedToId = data.assignedToId ?? createdById;
     return await db.deadline.create({
+      
       data: {
         ...data,
+        assignedToId,
         createdById,
+        status: "PENDING",
+        completedAt: null,
       },
     });
   },

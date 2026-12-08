@@ -141,7 +141,11 @@ export const ProcessRepository = {
     });
   },
 
-  async findAllByLawyer(officeId: string, lawyerId: string, db: DbClient = defaultDb) {
+  async findAllByLawyer(
+    officeId: string,
+    lawyerId: string,
+    db: DbClient = defaultDb,
+  ) {
     return db.process.findMany({
       where: { officeId, responsibleLawyerId: lawyerId },
       include: {
@@ -153,7 +157,11 @@ export const ProcessRepository = {
     });
   },
 
-  async findAllByLawyerIds(officeId: string, lawyerIds: string[], db: DbClient = defaultDb) {
+  async findAllByLawyerIds(
+    officeId: string,
+    lawyerIds: string[],
+    db: DbClient = defaultDb,
+  ) {
     return db.process.findMany({
       where: { officeId, responsibleLawyerId: { in: lawyerIds } },
       include: {
@@ -162,6 +170,23 @@ export const ProcessRepository = {
         subjects: { include: { subject: true } },
       },
       orderBy: { createdAt: "desc" },
+    });
+  },
+
+  async findById(
+    processId: string,
+    officeId: string,
+    db: DbClient = defaultDb,
+  ) {
+    return db.process.findFirst({
+      where: {
+        id: processId,
+        officeId,
+      },
+      select: {
+        id: true,
+        responsibleLawyerId: true,
+      },
     });
   },
 };
