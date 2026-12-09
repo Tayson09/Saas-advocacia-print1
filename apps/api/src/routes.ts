@@ -7,7 +7,7 @@ import clientRoutes from "./modules/clients/clients.routes.js";
 import documentRoutes from "./modules/document/document.router.js";
 import subjectRoutes from "./modules/subject/subject.router.js";
 import processRoutes from "./modules/process/process.router.js";
-import deadlineRoutes from "./modules/deadline/deadline.router.js";
+import deadlineRoutes from "./modules/deadline/deadline.routes.js";
 
 const router = Router();
 
