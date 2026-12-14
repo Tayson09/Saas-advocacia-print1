@@ -26,7 +26,7 @@ enum DocumentType {
   LEGAL_OPINION
   COURT_DECISION
   OTHER
-  
+
   @@map("document_type")
 }
 
@@ -63,34 +63,56 @@ enum DeadlineStatus {
   CANCELLED
 }
 
-model User {
-  id                       String                @id @default(uuid()) @db.Uuid
-  officeId                 String                @map("office_id") @db.Uuid
-  name                     String
-  email                    String                @unique
-  passwordHash             String                @map("password_hash")
-  role                     UserRole
-  isActive                 Boolean               @default(true) @map("is_active")
-  lawyerLinks              LawyerSecretaryLink[] @relation("LawyerLinks")
-  secretaryLinks           LawyerSecretaryLink[] @relation("SecretaryLinks")
-  cancellationLinks        LawyerSecretaryLink[] @relation("CancellationLinks")
-  uploadedDocuments        Document[]            @relation("DocumentUploader")
-  passwordSetupCompletedAt DateTime?             @map("password_setup_completed_at")
-  passwordSetupTokens      PasswordSetupToken[]
-  passwordResetTokens      PasswordResetToken[]
-  refreshTokens            RefreshToken[]
-  office                   Office                @relation(fields: [officeId], references: [id], onDelete: Restrict)
-  responsibleProcesses     Process[]             @relation("ProcessResponsibleLawyer")
-  createdProcesses         Process[]             @relation("ProcessCreatedBy")
-  auditLogs                AuditLog[]
-  createdClients           Client[]              @relation("ClientCreator")
-  responsibleClients       Client[]              @relation("ClientResponsibleLawyer")
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
 
-  createdDeadlines Deadline[] @relation("DeadlineCreatedBy")
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  officeId     String   @map("office_id") @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole
+  isActive     Boolean  @default(true) @map("is_active")
+
+  lawyerLinks       LawyerSecretaryLink[] @relation("LawyerLinks")
+  secretaryLinks    LawyerSecretaryLink[] @relation("SecretaryLinks")
+  cancellationLinks LawyerSecretaryLink[] @relation("CancellationLinks")
+  uploadedDocuments Document[]            @relation("DocumentUploader")
+
+  passwordSetupCompletedAt DateTime? @map("password_setup_completed_at")
+
+  passwordSetupTokens PasswordSetupToken[]
+  passwordResetTokens PasswordResetToken[]
+  refreshTokens       RefreshToken[]
+
+  office Office @relation(fields: [officeId], references: [id], onDelete: Restrict)
+
+  responsibleProcesses Process[]  @relation("ProcessResponsibleLawyer")
+  createdProcesses     Process[]  @relation("ProcessCreatedBy")
+  auditLogs            AuditLog[]
+  createdClients       Client[]   @relation("ClientCreator")
+  responsibleClients   Client[]   @relation("ClientResponsibleLawyer")
+
+  createdDeadlines  Deadline[] @relation("DeadlineCreatedBy")
   assignedDeadlines Deadline[] @relation("DeadlineAssignedTo")
- 
-  createdAt                DateTime              @default(now()) @map("created_at")
-  updatedAt                DateTime              @updatedAt @map("updated_at")
+
+  createdTasks  Task[] @relation("TaskCreatedBy")
+  assignedTasks Task[] @relation("TaskAssignedTo")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("users")
 }
@@ -192,6 +214,7 @@ model Office {
   documents Document[]
   processes Process[]
   subjects  Subject[]
+  tasks     Task[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -214,14 +237,18 @@ model Client {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  createdBy         User              @relation("ClientCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  responsibleLawyer User              @relation("ClientResponsibleLawyer", fields: [responsibleLawyerId], references: [id], onDelete: Restrict)
-  individualData    IndividualClient?
-  companyData       CompanyClient?
-  office            Office            @relation(fields: [officeId], references: [id], onDelete: Restrict)
-  addresses         ClientAddress[]
-  documents         Document[]
-  processes         Process[]
+  createdBy         User @relation("ClientCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  responsibleLawyer User @relation("ClientResponsibleLawyer", fields: [responsibleLawyerId], references: [id], onDelete: Restrict)
+
+  individualData IndividualClient?
+  companyData    CompanyClient?
+
+  office Office @relation(fields: [officeId], references: [id], onDelete: Restrict)
+
+  addresses ClientAddress[]
+  documents Document[]
+  processes Process[]
+  tasks     Task[]
 
   @@unique([officeId, document])
   @@index([officeId])
@@ -324,9 +351,9 @@ model Process {
   office            Office @relation(fields: [officeId], references: [id], onDelete: Restrict)
   createdBy         User   @relation("ProcessCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
 
-  subjects ProcessSubject[]
-
+  subjects  ProcessSubject[]
   deadlines Deadline[]
+  tasks     Task[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -366,32 +393,68 @@ model ProcessSubject {
 }
 
 model Deadline {
-  id String @id @default(uuid()) @db.Uuid
-  title String 
+  id          String         @id @default(uuid()) @db.Uuid
+  title       String
   description String?
-  dueDate DateTime @db.Date @map("due_date")
-  type DeadlineType
-  status DeadlineStatus @default(PENDING)
+  dueDate     DateTime       @map("due_date") @db.Date
+  type        DeadlineType
+  status      DeadlineStatus @default(PENDING)
   observation String?
-  completedAt DateTime? @db.Date @map("completed_at")
+  completedAt DateTime?      @map("completed_at") @db.Date
 
-  processId String @db.Uuid @map("process_id")
-  process Process @relation(fields: [processId], references: [id], onDelete: Restrict)
+  processId String  @map("process_id") @db.Uuid
+  process   Process @relation(fields: [processId], references: [id], onDelete: Restrict)
 
-  createdById String @db.Uuid @map("created_by_id")
-  createdBy User @relation("DeadlineCreatedBy",fields: [createdById], references: [id])
+  createdById String @map("created_by_id") @db.Uuid
+  createdBy   User   @relation("DeadlineCreatedBy", fields: [createdById], references: [id])
 
-  assignedToId String? @db.Uuid @map("assigned_to_id")
-  assignedTo User? @relation("DeadlineAssignedTo", fields: [assignedToId], references: [id])
+  assignedToId String? @map("assigned_to_id") @db.Uuid
+  assignedTo   User?   @relation("DeadlineAssignedTo", fields: [assignedToId], references: [id])
 
+  tasks Task[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-
   @@index([processId])
   @@index([dueDate])
   @@index([status])
-
   @@map("deadline")
+}
+
+model Task {
+  id          String       @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  status      TaskStatus   @default(PENDING)
+  priority    TaskPriority @default(MEDIUM)
+
+  dueDate     DateTime? @map("due_date") @db.Date
+  completedAt DateTime? @map("completed_at")
+
+  officeId String @map("office_id") @db.Uuid
+  office   Office @relation(fields: [officeId], references: [id], onDelete: Restrict)
+
+  createdById String @map("created_by_id") @db.Uuid
+  createdBy   User   @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  assignedToId String? @map("assigned_to_id") @db.Uuid
+  assignedTo   User?   @relation("TaskAssignedTo", fields: [assignedToId], references: [id])
+
+  deadlineId String?   @map("deadline_id") @db.Uuid
+  deadline   Deadline? @relation(fields: [deadlineId], references: [id], onDelete: SetNull)
+
+  processId String?  @map("process_id") @db.Uuid
+  process   Process? @relation(fields: [processId], references: [id], onDelete: SetNull)
+
+  clientId String? @map("client_id") @db.Uuid
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([officeId, status])
+  @@index([assignedToId, status])
+  @@index([deadlineId])
+  @@map("tasks")
 }
