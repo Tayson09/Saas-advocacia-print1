@@ -438,8 +438,8 @@ model Task {
   createdById String @map("created_by_id") @db.Uuid
   createdBy   User   @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
 
-  assignedToId String? @map("assigned_to_id") @db.Uuid
-  assignedTo   User?   @relation("TaskAssignedTo", fields: [assignedToId], references: [id])
+  assignedToId String @map("assigned_to_id") @db.Uuid
+  assignedTo   User  @relation("TaskAssignedTo", fields: [assignedToId], references: [id], onDelete: Restrict)
 
   deadlineId String?   @map("deadline_id") @db.Uuid
   deadline   Deadline? @relation(fields: [deadlineId], references: [id], onDelete: SetNull)
