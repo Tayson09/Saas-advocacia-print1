@@ -10,7 +10,9 @@ import {
   Link2,
   LogOut,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  CalendarClock,
+  ClipboardList
 } from 'lucide-react'
 import { useAuth } from '../../features/auth/context'
 import { roleLabels } from '../../features/auth/validation'
@@ -94,6 +96,18 @@ function Sidebar(): React.JSX.Element {
           to="/processos"
           icon={<Gavel size={18} />}
           label="Processos"
+          collapsed={collapsed}
+        />
+        <NavItem
+          to="/prazos/novo"
+          icon={<CalendarClock size={18} />}
+          label="Prazos"
+          collapsed={collapsed}
+        />
+        <NavItem
+          to="/tarefas/novo"
+          icon={<ClipboardList size={18} />}
+          label="Tarefas"
           collapsed={collapsed}
         />
 
