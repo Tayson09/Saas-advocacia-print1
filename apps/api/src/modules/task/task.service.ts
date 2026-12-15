@@ -50,16 +50,7 @@ export const TaskService = {
   ) {
     const now = new Date();
 
-    const today = new Date(
-      Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
-    );
-
-    if (data.dueDate && data.dueDate < today) {
-      throw new AppError(
-        "A data de vencimento não pode ser anterior à data atual.",
-        StatusCodes.BAD_REQUEST,
-      );
-    }
+    const today = normalizeDate();
 
     // RN13: a data de vencimento não pode ser anterior à data atual.
     if (data.dueDate && data.dueDate < today) {
