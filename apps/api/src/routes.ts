@@ -8,6 +8,7 @@ import documentRoutes from "./modules/document/document.router.js";
 import subjectRoutes from "./modules/subject/subject.router.js";
 import processRoutes from "./modules/process/process.router.js";
 import deadlineRoutes from "./modules/deadline/deadline.routes.js";
+import taskRoutes from "./modules/task/task.routes.js";
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.use("/document", documentRoutes);
 router.use("/subject", subjectRoutes); 
 router.use("/process", processRoutes); 
 router.use("/deadline", deadlineRoutes);
+router.use("/task", taskRoutes);
 
 export default router;

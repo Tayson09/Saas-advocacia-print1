@@ -1,7 +1,7 @@
 import { DbClient, defaultDb } from "../../lib/db.js";
 import { TaskInputCreate } from "./task.schema.js";
 
-type TaskCreateData = TaskInputCreate & {
+export type TaskCreateData = TaskInputCreate & {
   officeId: string;
   createdById: string;
 };
