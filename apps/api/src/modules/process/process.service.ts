@@ -1,3 +1,4 @@
+
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helpers/errors/app-error.js";
 import { ProcessRepository } from "./process.repository.js";
@@ -75,8 +76,7 @@ export const ProcessService = {
     }
 
     if (role === "SECRETARY") {
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
+      const today = getTodayUTC();
 
       const activeLink = await linkRepository.hasActiveLink(
         userId,
@@ -116,7 +116,11 @@ export const ProcessService = {
     );
   },
 
-  async listAll(officeId: string, role: UserRole, userId: string) {
+  async listAccessible(
+    officeId: string,
+    userId: string,
+    role: UserRole,
+  ) {
     if (role === "ADMIN") {
       return ProcessRepository.findAllByOffice(officeId);
     }
@@ -125,13 +129,35 @@ export const ProcessService = {
       return ProcessRepository.findAllByLawyer(officeId, userId);
     }
 
-    // SECRETARY: processos dos advogados com vínculo ativo
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-    const lawyerIds = await linkRepository.findActiveLawyerIds(userId, today);
+    if (role === "SECRETARY") {
+      const today = getTodayUTC();
 
-    if (lawyerIds.length === 0) return [];
+      const lawyerIds = await linkRepository.findActiveLawyerIds(
+        userId,
+        today,
+      );
 
-    return ProcessRepository.findAllByLawyerIds(officeId, lawyerIds);
+      if (lawyerIds.length === 0) {
+        return [];
+      }
+
+      return ProcessRepository.findAllByLawyerIds(
+        officeId,
+        lawyerIds,
+      );
+    }
+
+    throw new AppError(
+      "Usuário não autorizado a consultar processos.",
+      StatusCodes.FORBIDDEN,
+      "FORBIDDEN",
+    );
   },
 };
+
+// Retorna a data atual normalizada para meia-noite UTC
+function getTodayUTC(): Date {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  return today;
+}

@@ -6,6 +6,7 @@ import { ProcessService } from "./process.service.js";
 export const ProcessController = {
   async create(req: Request, res: Response) {
     const data = req.body as ProcessInput;
+
     const process = await ProcessService.create(
       data,
       res.locals.officeId,
@@ -19,11 +20,11 @@ export const ProcessController = {
     });
   },
 
-  async listAll(req: Request, res: Response) {
-    const processes = await ProcessService.listAll(
+  async listAccessible(req: Request, res: Response) {
+    const processes = await ProcessService.listAccessible(
       res.locals.officeId,
-      res.locals.role,
       res.locals.userId,
+      res.locals.role,
     );
 
     return res.status(StatusCodes.OK).json({

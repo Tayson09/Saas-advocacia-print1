@@ -13,6 +13,6 @@ router.post(
   ProcessController.create,
 );
 
-router.get("/", authenticate, ProcessController.listAll);
+router.get("/", authenticate, ProcessController.listAccessible);
 
 export default router;
