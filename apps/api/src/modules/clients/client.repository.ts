@@ -1,5 +1,5 @@
 import { DbClient, defaultDb } from "../../lib/db.js";
-import { CreateClientInput } from "./schema.js";
+import { CreateClientInput } from "./client.schema.js";
 
 export const ClientRepository = {
   async create(

@@ -8,7 +8,7 @@ import type { TaskInputCreate } from "./task.schema.js";
 
 import { ProcessRepository } from "../process/process.repository.js";
 import { DeadlineRepository } from "../deadline/deadline.repository.js";
-import { ClientRepository } from "../clients/repository.js";
+import { ClientRepository } from "../clients/client.repository.js";
 import { userRepository } from "../user/user.repositories.js";
 
 import { linkRepository } from "../lawyer-secretary-links/lawyer-secretary-links.repository.js";

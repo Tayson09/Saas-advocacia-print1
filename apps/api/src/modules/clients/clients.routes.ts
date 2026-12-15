@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { authenticate } from "../../middlewares/authenticate.js";
 import { validate } from "../../middlewares/validate.js";
-import { ClientController } from "./controller.js";
-import { clientSchema } from "./schema.js";
+import { ClientController } from "./client.controller.js";
+import { clientSchema } from "./client.schema.js";
 
 const router = Router();
 

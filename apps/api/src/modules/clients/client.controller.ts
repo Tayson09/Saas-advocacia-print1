@@ -1,7 +1,7 @@
-import { ClientService } from "./service.js";
+import { ClientService } from "./client.service.js";
 import { StatusCodes } from "http-status-codes";
 import type { Request, Response } from "express";
-import { CreateClientInput } from "./schema.js";
+import { CreateClientInput } from "./client.schema.js";
 import type { UserRole } from "../../generated/prisma/enums.js";
 
 export const ClientController = {

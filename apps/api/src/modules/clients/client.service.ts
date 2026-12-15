@@ -2,9 +2,10 @@ import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helpers/errors/app-error.js";
 import { userRepository } from "../user/user.repositories.js";
 import { linkRepository } from "../lawyer-secretary-links/lawyer-secretary-links.repository.js";
-import { ClientRepository } from "./repository.js";
-import { CreateClientInput } from "./schema.js";
+import { ClientRepository } from "./client.repository.js";
+import { CreateClientInput } from "./client.schema.js";
 import type { UserRole } from "../../generated/prisma/enums.js";
+import normalizeDate from "../lawyer-secretary-links/lawyer-secretary-links.service.js";
 
 export const ClientService = {
   // Lista os clientes respeitando o perfil:
@@ -20,18 +21,22 @@ export const ClientService = {
       return ClientRepository.list(officeId, [userId]);
     }
 
-    // SECRETARY: descobre os advogados vinculados e filtra por eles.
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
+    if (role === "SECRETARY") {
+      const today = normalizeDate();
 
-    const lawyerIds = await linkRepository.findActiveLawyerIds(userId, today);
+      const lawyerIds = await linkRepository.findActiveLawyerIds(userId, today);
 
-    // sem vínculo ativo => nenhum cliente visível (evita listar o escritório todo).
-    if (lawyerIds.length === 0) {
-      return [];
+      if (lawyerIds.length === 0) {
+        return [];
+      }
+
+      return ClientRepository.list(officeId, lawyerIds);
     }
 
-    return ClientRepository.list(officeId, lawyerIds);
+    throw new AppError(
+      "Você não tem permissão para visualizar estes clientes.",
+      StatusCodes.FORBIDDEN,
+    );
   },
 
   async create(
@@ -82,8 +87,7 @@ export const ClientService = {
     // 4. Se quem cadastra for uma secretária,
     // verifica se existe vínculo ativo com o advogado escolhido.
     if (creator.role === "SECRETARY") {
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
+      const today = normalizeDate();
 
       const activeLink = await linkRepository.hasActiveLink(
         creator.id,
