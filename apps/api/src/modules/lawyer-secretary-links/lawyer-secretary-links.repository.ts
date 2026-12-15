@@ -142,4 +142,24 @@ export const linkRepository = {
       },
     });
   },
+
+  async findActiveSecretaryIds(
+    lawyerId: string,
+    today: Date,
+    db: DbClient = defaultDb,
+  ): Promise<string[]> {
+    const links = await db.lawyerSecretaryLink.findMany({
+      where: {
+        lawyerId,
+        startDate: { lte: today },
+        OR: [{ endDate: null }, { endDate: { gte: today } }],
+        canceledAt: null,
+      },
+      select: {
+        secretaryId: true,
+      },
+    });
+
+    return [...new Set(links.map((link) => link.secretaryId))];
+  },
 };

@@ -2,6 +2,7 @@ import swaggerJSDoc from "swagger-jsdoc";
 import { clientOpenApiSchemas } from "../modules/clients/docs/client.openapi.js";
 import { deadlineOpenApiSchemas } from "../modules/deadline/docs/deadline.openapi.js";
 import { taskOpenApiSchemas } from "../modules/task/docs/task.openapi.js";
+import { userOpenApiSchemas } from "../modules/user/docs/user.openapi.js";
 
 const options: swaggerJSDoc.Options = {
   definition: {
@@ -25,6 +26,7 @@ const options: swaggerJSDoc.Options = {
         ...clientOpenApiSchemas,
         ...deadlineOpenApiSchemas,
         ...taskOpenApiSchemas,
+        ...userOpenApiSchemas,
       },
     },
   },

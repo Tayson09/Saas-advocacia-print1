@@ -33,11 +33,12 @@ export const userRepository = {
   // lista usuários ativos, opcionalmente filtrando por perfil, ordenados por nome.
   // quando role=LAWYER, inclui também ADMINs (que podem ser advogados responsáveis).
   list(role: UserRole | undefined, db: DbClient = defaultDb) {
-    const roleFilter = role === "LAWYER"
-      ? { role: { in: ["LAWYER", "ADMIN"] as UserRole[] } }
-      : role
-        ? { role }
-        : {};
+    const roleFilter =
+      role === "LAWYER"
+        ? { role: { in: ["LAWYER", "ADMIN"] as UserRole[] } }
+        : role
+          ? { role }
+          : {};
 
     return db.user.findMany({
       where: { isActive: true, ...roleFilter },
@@ -156,6 +157,27 @@ export const userRepository = {
       select: {
         id: true,
       },
+    });
+  },
+
+  listAvailableAssignees(
+    officeId: string,
+    userIds?: string[],
+    db: DbClient = defaultDb,
+  ) {
+    return db.user.findMany({
+      where: {
+        officeId,
+        isActive: true,
+        ...(userIds && { id: { in: userIds } }),
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+      },
+      orderBy: { name: "asc" },
     });
   },
 };
