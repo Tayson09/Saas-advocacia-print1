@@ -100,4 +100,92 @@ export const deadlineOpenApiSchemas = {
       },
     },
   },
+
+  AccessibleDeadlinesResponse: {
+    type: "object",
+    properties: {
+      status: {
+        type: "string",
+        example: "success",
+      },
+      results: {
+        type: "integer",
+        example: 2,
+      },
+      data: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: {
+              type: "string",
+              format: "uuid",
+            },
+            title: {
+              type: "string",
+              example: "Entregar contestação",
+            },
+            description: {
+              type: "string",
+              nullable: true,
+            },
+            dueDate: {
+              type: "string",
+              format: "date-time",
+            },
+            type: {
+              type: "string",
+              enum: ["FATAL", "AUDIENCE", "DILIGENCE"],
+            },
+            status: {
+              type: "string",
+              enum: ["PENDING", "COMPLETED", "CANCELLED"],
+            },
+            observation: {
+              type: "string",
+              nullable: true,
+            },
+            process: {
+              type: "object",
+              properties: {
+                id: {
+                  type: "string",
+                  format: "uuid",
+                },
+                cnj: {
+                  type: "string",
+                  example: "0000000-00.0000.0.00.0000",
+                },
+                responsibleLawyerId: {
+                  type: "string",
+                  format: "uuid",
+                },
+              },
+            },
+            assignedTo: {
+              type: "object",
+              nullable: true,
+              properties: {
+                id: {
+                  type: "string",
+                  format: "uuid",
+                },
+                name: {
+                  type: "string",
+                },
+                email: {
+                  type: "string",
+                  format: "email",
+                },
+                role: {
+                  type: "string",
+                  enum: ["ADMIN", "LAWYER", "SECRETARY"],
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 };

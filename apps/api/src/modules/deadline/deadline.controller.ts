@@ -15,4 +15,18 @@ export const DeadlineController = {
 
     return res.status(StatusCodes.CREATED).json(result);
   },
+
+  async listAccessible(req: Request, res: Response) {
+    const result = await DeadlineService.listAccessible(
+      res.locals.officeId,
+      res.locals.userId,
+      res.locals.role,
+    );
+
+    return res.status(StatusCodes.OK).json({
+      status: "success",
+      results: result.length,
+      data: result,
+    });
+  },
 };

@@ -21,6 +21,77 @@ export const DeadlineRepository = {
       },
     });
   },
+
+  async findAllByOffice(officeId: string, db: DbClient = defaultDb) {
+    return db.deadline.findMany({
+      where: {
+        process: {
+          officeId,
+        },
+      },
+      include: {
+        process: {
+          select: {
+            id: true,
+            cnj: true,
+            responsibleLawyerId: true,
+          },
+        },
+      },
+      orderBy: { dueDate: "asc" },
+    });
+  },
+
+  async findAllByLawyer(
+    officeId: string,
+    lawyerId: string,
+    db: DbClient = defaultDb,
+  ) {
+    return db.deadline.findMany({
+      where: {
+        process: {
+          officeId,
+          responsibleLawyerId: lawyerId,
+        },
+      },
+      include: {
+        process: {
+          select: {
+            id: true,
+            cnj: true,
+            responsibleLawyerId: true,
+          },
+        },
+      },
+      orderBy: { dueDate: "asc" },
+    });
+  },
+
+  async findAllByLawyerIds(
+    officeId: string,
+    lawyerIds: string[],
+    db: DbClient = defaultDb,
+  ) {
+    return db.deadline.findMany({
+      where: {
+        process: {
+          officeId,
+          responsibleLawyerId: { in: lawyerIds },
+        },
+      },
+      include: {
+        process: {
+          select: {
+            id: true,
+            cnj: true,
+            responsibleLawyerId: true,
+          },
+        },
+      },
+      orderBy: { dueDate: "asc" },
+    });
+  },
+
   async create(
     data: DeadlineInputCreate,
     createdById: string,

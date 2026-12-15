@@ -51,4 +51,39 @@ router.post(
   DeadlineController.create,
 );
 
+
+/**
+ * @swagger
+ * /api/deadlines/accessible:
+ *   get:
+ *     summary: Listar prazos acessíveis
+ *     description: |
+ *       Retorna os prazos que o usuário autenticado tem permissão para visualizar.
+ *
+ *       Regras de acesso:
+ *       - ADMIN: visualiza todos os prazos do próprio escritório.
+ *       - LAWYER: visualiza os prazos dos processos em que é o advogado responsável.
+ *       - SECRETARY: visualiza os prazos dos processos cujos advogados responsáveis possuem vínculo ativo com ela.
+ *     tags:
+ *       - Deadlines
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Prazos listados com sucesso.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/AccessibleDeadlinesResponse'
+ *       401:
+ *         description: Usuário não autenticado.
+ *       403:
+ *         description: Usuário não possui permissão para visualizar os prazos.
+ */
+router.get(
+  "/accessible",
+  authenticate,
+  DeadlineController.listAccessible,
+);
+
 export default router;

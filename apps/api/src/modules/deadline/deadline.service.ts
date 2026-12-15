@@ -96,4 +96,27 @@ export const DeadlineService = {
 
     return await DeadlineRepository.create(data, createdById);
   },
+
+  async listAccessible(officeId: string, userId: string, userRole: UserRole) {
+    const today = normalizeDate();
+
+    if (userRole === "ADMIN") {
+      return DeadlineRepository.findAllByOffice(officeId);
+    }
+
+    if (userRole === "LAWYER") {
+      return DeadlineRepository.findAllByLawyer(officeId, userId);
+    }
+
+    if (userRole === "SECRETARY") {
+      const lawyerIds = await linkRepository.findActiveLawyerIds(userId, today);
+
+      return DeadlineRepository.findAllByLawyerIds(officeId, lawyerIds);
+    }
+
+    throw new AppError(
+      "Você não tem permissão para visualizar estes prazos.",
+      StatusCodes.FORBIDDEN,
+    );
+  },
 };
