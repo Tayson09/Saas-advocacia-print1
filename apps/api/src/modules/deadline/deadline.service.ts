@@ -27,7 +27,11 @@ export const DeadlineService = {
 
     let hasAccess = false;
 
-    if (userRole === "ADMIN" || userRole === "LAWYER") {
+    if (userRole === "ADMIN") {
+      hasAccess = true;
+    }
+
+    if (userRole === "LAWYER") {
       hasAccess = process.responsibleLawyerId === createdById;
     }
 
@@ -46,6 +50,7 @@ export const DeadlineService = {
       );
     }
 
+    // Valida o usuário responsável pelo prazo.
     if (data.assignedToId) {
       const assignedUser = await userRepository.findActiveById(
         data.assignedToId,
@@ -67,7 +72,21 @@ export const DeadlineService = {
           assignedUser.id === process.responsibleLawyerId;
       }
 
-      if (userRole === "LAWYER" || userRole === "ADMIN") {
+      if (userRole === "ADMIN") {
+        if (assignedUser.role === "LAWYER" || assignedUser.role === "ADMIN") {
+          hasAssignmentPermission = true;
+        }
+
+        if (assignedUser.role === "SECRETARY") {
+          hasAssignmentPermission = !!(await linkRepository.hasActiveLink(
+            assignedUser.id,
+            process.responsibleLawyerId,
+            normalizeDate(),
+          ));
+        }
+      }
+
+      if (userRole === "LAWYER") {
         hasAssignmentPermission =
           assignedUser.role === "SECRETARY" &&
           !!(await linkRepository.hasActiveLink(
@@ -85,6 +104,7 @@ export const DeadlineService = {
       }
     }
 
+    // Valida a data de vencimento.
     const today = normalizeDate();
 
     if (data.dueDate < today) {

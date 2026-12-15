@@ -11,19 +11,25 @@ const router = Router();
  * /deadlines:
  *   post:
  *     summary: Cadastra um prazo
- *     description: Cadastra um prazo vinculado a um processo acessível ao usuário autenticado.
+ *     description: |
+ *       Cadastra um prazo vinculado a um processo do mesmo escritório.
+ *
+ *       Regras de acesso:
+ *       - ADMIN: pode cadastrar prazos em qualquer processo do escritório.
+ *       - LAWYER: pode cadastrar prazos apenas nos processos em que é o advogado responsável.
+ *       - SECRETARY: pode cadastrar prazos nos processos cujos advogados responsáveis possuem vínculo ativo com ela.
+ *
+ *       O responsável pelo prazo, quando informado, deve ser um usuário ativo do mesmo escritório e respeitar as regras de atribuição.
  *     tags:
  *       - Deadlines
  *     security:
  *       - bearerAuth: []
- *
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/CreateDeadline'
- *
  *     responses:
  *       201:
  *         description: Prazo cadastrado com sucesso.
@@ -31,16 +37,12 @@ const router = Router();
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/DeadlineResponse'
- *
  *       400:
- *         description: Dados enviados inválidos ou data de vencimento anterior à data atual.
- *
+ *         description: Dados enviados inválidos, responsável inexistente ou inativo, ou data de vencimento anterior à data atual.
  *       401:
  *         description: Usuário não autenticado.
- *
  *       403:
  *         description: Usuário não possui permissão para cadastrar prazo neste processo ou atribuí-lo ao responsável informado.
- *
  *       404:
  *         description: Processo não encontrado.
  */
@@ -50,7 +52,6 @@ router.post(
   validate({ body: deadlineSchema.create.body }),
   DeadlineController.create,
 );
-
 
 /**
  * @swagger
@@ -80,10 +81,6 @@ router.post(
  *       403:
  *         description: Usuário não possui permissão para visualizar os prazos.
  */
-router.get(
-  "/accessible",
-  authenticate,
-  DeadlineController.listAccessible,
-);
+router.get("/accessible", authenticate, DeadlineController.listAccessible);
 
 export default router;
