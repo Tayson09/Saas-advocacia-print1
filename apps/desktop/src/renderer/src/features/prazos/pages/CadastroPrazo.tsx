@@ -57,7 +57,9 @@ function CadastroPrazo(): React.JSX.Element {
 
     listAvailableAssignees()
       .then((data) => { if (active) setAssignees(data) })
-      .catch(() => { /* responsável é opcional, falha silenciosa */ })
+      .catch(() => {
+        // falha não bloqueia o form; responsável é opcional
+      })
 
     return () => { active = false }
   }, [])
