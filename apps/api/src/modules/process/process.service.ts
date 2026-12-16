@@ -5,6 +5,7 @@ import { ProcessRepository } from "./process.repository.js";
 import { ProcessInput } from "./process.schema.js";
 import { UserRole } from "../../generated/prisma/enums.js";
 import { linkRepository } from "../lawyer-secretary-links/lawyer-secretary-links.repository.js";
+import normalizeDate from "../lawyer-secretary-links/lawyer-secretary-links.service.js";
 
 export const ProcessService = {
   async create(
@@ -76,7 +77,7 @@ export const ProcessService = {
     }
 
     if (role === "SECRETARY") {
-      const today = getTodayUTC();
+      const today = normalizeDate();
 
       const activeLink = await linkRepository.hasActiveLink(
         userId,
@@ -130,7 +131,7 @@ export const ProcessService = {
     }
 
     if (role === "SECRETARY") {
-      const today = getTodayUTC();
+      const today = normalizeDate();
 
       const lawyerIds = await linkRepository.findActiveLawyerIds(
         userId,
@@ -155,9 +156,3 @@ export const ProcessService = {
   },
 };
 
-// Retorna a data atual normalizada para meia-noite UTC
-function getTodayUTC(): Date {
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  return today;
-}

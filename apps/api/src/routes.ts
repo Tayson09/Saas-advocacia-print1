@@ -6,7 +6,7 @@ import linkRoutes from "./modules/lawyer-secretary-links/lawyer-secretary-links.
 import clientRoutes from "./modules/clients/clients.routes.js";
 import documentRoutes from "./modules/document/document.router.js";
 import subjectRoutes from "./modules/subject/subject.router.js";
-import processRoutes from "./modules/process/process.router.js";
+import processRoutes from "./modules/process/process.routes.js";
 import deadlineRoutes from "./modules/deadline/deadline.routes.js";
 import taskRoutes from "./modules/task/task.routes.js";
 
