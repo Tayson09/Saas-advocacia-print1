@@ -21,8 +21,13 @@ const requiredDate = (message: string) =>
 
 const deadlineFields = {
   title: z.string().trim().min(1, "O título é obrigatório."),
-  description: z.string().trim().min(1, "A descrição não pode ser vazia.").nullish(),
-  processId: requiredUuid("O ID do processo"),
+  description: z
+    .string()
+    .trim()
+    .min(1, "A descrição não pode ser vazia.")
+    .nullish(),
+  processId: z.uuid().nullish(),
+  clientId: z.uuid().nullish(),
   dueDate: requiredDate("A data de vencimento"),
   type: z.enum(DeadlineType),
   observation: z.string().trim().nullable().optional(),
@@ -31,9 +36,15 @@ const deadlineFields = {
 
 export const deadlineSchema = {
   create: {
-    body: z.object({
-      ...deadlineFields,
-    }),
+    body: z
+      .object({
+        ...deadlineFields,
+      })
+      .refine((data) => !(data.processId && data.clientId), {
+        message:
+          "O prazo não pode estar vinculado simultaneamente a um processo e a um cliente.",
+        path: ["clientId"],
+      }),
   },
 };
 
