@@ -54,6 +54,12 @@ export const taskSchema = {
       ...taskFields,
     }),
   },
+  list: {
+    params: z.object({
+      processId: z.uuid("O ID do processo deve ser um UUID válido."),
+    }),
+  },
 };
 
 export type TaskInputCreate = z.infer<typeof taskSchema.create.body>;
+export type TaskInputList = z.infer<typeof taskSchema.list.params>;
