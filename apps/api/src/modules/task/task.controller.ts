@@ -33,7 +33,7 @@ export const taskController = {
     const { processId } = req.params as TaskInputList;
     const { userId, officeId, role } = res.locals;
 
-    const result = await TaskService.findAllByProcess(processId, userId, officeId, role);
+    const result = await TaskService.findAllByProcess(processId, officeId, userId, role);
 
     return res.status(StatusCodes.OK).json({
       results: result.length,
