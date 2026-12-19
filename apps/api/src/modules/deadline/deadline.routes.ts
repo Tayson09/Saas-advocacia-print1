@@ -12,14 +12,26 @@ const router = Router();
  *   post:
  *     summary: Cadastra um prazo
  *     description: |
- *       Cadastra um prazo vinculado a um processo do mesmo escritório.
+ *       Cadastra um prazo no escritório, que pode ser:
+ *       - Vinculado a um processo;
+ *       - Vinculado diretamente a um cliente, sem processo judicial;
+ *       - Interno, sem vínculo com processo ou cliente.
+ *
+ *       Um prazo não pode estar vinculado simultaneamente a um processo e a um cliente.
  *
  *       Regras de acesso:
- *       - ADMIN: pode cadastrar prazos em qualquer processo do escritório.
- *       - LAWYER: pode cadastrar prazos apenas nos processos em que é o advogado responsável.
- *       - SECRETARY: pode cadastrar prazos nos processos cujos advogados responsáveis possuem vínculo ativo com ela.
+ *       - ADMIN: pode cadastrar prazos em qualquer processo ou cliente do escritório, além de prazos internos.
+ *       - LAWYER: pode cadastrar prazos nos processos e clientes pelos quais é responsável, além de prazos internos.
+ *       - SECRETARY: pode cadastrar prazos nos processos e clientes dos advogados com os quais possui vínculo ativo, além de prazos internos.
  *
- *       O responsável pelo prazo, quando informado, deve ser um usuário ativo do mesmo escritório e respeitar as regras de atribuição.
+ *       Regras de atribuição:
+ *       - ADMIN: pode atribuir o prazo a qualquer usuário ativo do escritório.
+ *       - LAWYER: pode atribuir o prazo a si próprio ou a secretários com vínculo ativo.
+ *       - SECRETARY: pode atribuir o prazo a advogados com os quais possui vínculo ativo, respeitadas as regras de contexto.
+ *
+ *       Quando o responsável não for informado, o prazo será atribuído automaticamente ao usuário que o cadastrou.
+ *
+ *       A data de vencimento não pode ser anterior à data atual.
  *     tags:
  *       - Deadlines
  *     security:
@@ -38,13 +50,13 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/DeadlineResponse'
  *       400:
- *         description: Dados enviados inválidos, responsável inexistente ou inativo, ou data de vencimento anterior à data atual.
+ *         description: Dados inválidos, responsável inexistente ou inativo, ou data de vencimento anterior à data atual.
  *       401:
  *         description: Usuário não autenticado.
  *       403:
- *         description: Usuário não possui permissão para cadastrar prazo neste processo ou atribuí-lo ao responsável informado.
+ *         description: Usuário não possui permissão para cadastrar o prazo ou atribuí-lo ao responsável informado.
  *       404:
- *         description: Processo não encontrado.
+ *         description: Processo ou cliente não encontrado no escritório.
  */
 router.post(
   "/",
@@ -62,9 +74,11 @@ router.post(
  *       Retorna os prazos que o usuário autenticado tem permissão para visualizar.
  *
  *       Regras de acesso:
- *       - ADMIN: visualiza todos os prazos do próprio escritório.
- *       - LAWYER: visualiza os prazos dos processos em que é o advogado responsável.
- *       - SECRETARY: visualiza os prazos dos processos cujos advogados responsáveis possuem vínculo ativo com ela.
+ *       - ADMIN: visualiza todos os prazos do escritório.
+ *       - LAWYER: visualiza os prazos atribuídos a ele ou vinculados aos seus processos e clientes.
+ *       - SECRETARY: visualiza os prazos atribuídos a ela ou vinculados aos processos e clientes dos advogados com vínculo ativo.
+ *
+ *       Inclui prazos internos, vinculados a processos ou diretamente a clientes.
  *     tags:
  *       - Deadlines
  *     security:

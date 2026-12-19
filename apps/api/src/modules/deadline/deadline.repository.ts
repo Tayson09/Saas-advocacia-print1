@@ -1,43 +1,39 @@
 import { DbClient, defaultDb } from "../../lib/db.js";
 import { DeadlineInputCreate } from "./deadline.schema.js";
 
+const deadlineInclude = {
+  process: {
+    select: {
+      id: true,
+      cnj: true,
+      responsibleLawyerId: true,
+    },
+  },
+  client: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
+} as const;
+
 export const DeadlineRepository = {
   async findById(id: string, officeId: string, db: DbClient = defaultDb) {
     return db.deadline.findFirst({
       where: {
         id,
-        process: {
-          officeId,
-        },
+        officeId,
       },
-      include: {
-        process: {
-          select: {
-            id: true,
-            responsibleLawyerId: true,
-            officeId: true,
-          },
-        },
-      },
+      include: deadlineInclude,
     });
   },
 
   async findAllByOffice(officeId: string, db: DbClient = defaultDb) {
     return db.deadline.findMany({
       where: {
-        process: {
-          officeId,
-        },
+       officeId,
       },
-      include: {
-        process: {
-          select: {
-            id: true,
-            cnj: true,
-            responsibleLawyerId: true,
-          },
-        },
-      },
+      include: deadlineInclude,
       orderBy: { dueDate: "asc" },
     });
   },
@@ -49,20 +45,22 @@ export const DeadlineRepository = {
   ) {
     return db.deadline.findMany({
       where: {
-        process: {
-          officeId,
-          responsibleLawyerId: lawyerId,
-        },
-      },
-      include: {
-        process: {
-          select: {
-            id: true,
-            cnj: true,
-            responsibleLawyerId: true,
+        officeId,
+        OR: [
+          { assignedToId: lawyerId },
+          {
+            process: {
+              responsibleLawyerId: lawyerId,
+            },
           },
-        },
+          {
+            client: {
+              responsibleLawyerId: lawyerId,
+            }
+          }
+        ],
       },
+      include:deadlineInclude,
       orderBy: { dueDate: "asc" },
     });
   },
@@ -74,20 +72,30 @@ export const DeadlineRepository = {
   ) {
     return db.deadline.findMany({
       where: {
-        process: {
-          officeId,
-          responsibleLawyerId: { in: lawyerIds },
-        },
-      },
-      include: {
-        process: {
-          select: {
-            id: true,
-            cnj: true,
-            responsibleLawyerId: true,
+        officeId,
+        OR: [
+          {
+            assignedToId: {
+              in: lawyerIds,
+            },
           },
-        },
+          {
+            process: {
+              responsibleLawyerId: {
+                in: lawyerIds,
+              },
+            },
+          },
+          {
+            client: {
+              responsibleLawyerId: {
+                in: lawyerIds,
+              }
+            }
+          }
+        ],
       },
+      include: deadlineInclude,
       orderBy: { dueDate: "asc" },
     });
   },
@@ -95,6 +103,7 @@ export const DeadlineRepository = {
   async create(
     data: DeadlineInputCreate,
     createdById: string,
+    officeId: string,
     db: DbClient = defaultDb,
   ) {
     const assignedToId = data.assignedToId ?? createdById;
@@ -106,6 +115,7 @@ export const DeadlineRepository = {
         status: "PENDING",
         completedAt: null,
       },
+      include: deadlineInclude,
     });
   },
 };
