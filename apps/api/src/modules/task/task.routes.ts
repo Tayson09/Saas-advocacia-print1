@@ -9,7 +9,7 @@ const router = Router();
 
 /**
  * @openapi
- * /tasks:
+ * /task:
  *   post:
  *     summary: Criar tarefa
  *     description: Cria uma tarefa no escritório do usuário autenticado.
@@ -48,7 +48,7 @@ router.post(
 
 /**
  * @openapi
- * /tasks:
+ * /task:
  *   get:
  *     summary: Listar tarefas acessíveis
  *     description: |
@@ -79,6 +79,13 @@ router.get(
     "/",
     authenticate,
     taskController.list,
+);
+
+router.get(
+    "/process/:processId",
+    authenticate,
+    validate({ params: taskSchema.list.params }),
+    taskController.listAllByProcess
 );
 
 export default router;
