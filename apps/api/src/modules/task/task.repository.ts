@@ -100,7 +100,17 @@ export const taskRepository = {
       },
       include: taskInclude,
       orderBy: { createdAt: 'desc'},
-    })
-  }
+    });
+  },
+
+  async findAllByProcessId(processId: string, officeId: string, db: DbClient = defaultDb) {
+    return db.task.findMany({
+      where: {
+        officeId,
+        processId: processId,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  },
 };
 
