@@ -15,4 +15,11 @@ router.post(
 
 router.get("/", authenticate, ProcessController.listAccessible);
 
+router.get(
+    "/client/:clientId",
+    authenticate,
+    validate({ params: processSchema.list.params }),
+    ProcessController.listByClient
+);
+
 export default router;

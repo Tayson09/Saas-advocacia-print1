@@ -1,6 +1,16 @@
 import { DbClient, defaultDb } from "../../lib/db.js";
 import type { ProcessInput } from "./process.schema.js";
 
+const processInclude = {
+  client: true,
+  responsibleLawyer: true,
+  subjects: {
+    include: {
+      subject: true,
+    },
+  },
+};
+
 export const ProcessRepository = {
   async findByCnj(cnj: string, officeId: string, db: DbClient = defaultDb) {
     return db.process.findUnique({
@@ -195,4 +205,51 @@ export const ProcessRepository = {
       where: { id: processId, officeId },
     });
   },
+
+  async findAllByClient(clientId: string, officeId: string, db: DbClient = defaultDb) {
+    return db.process.findMany({
+      where: {
+        clientId,
+        officeId,
+      },
+      include: processInclude,
+      orderBy: {
+        createdAt: "desc",
+      },
+    })
+  },
+
+  async findAllByClientAndLawyer(
+      clientId: string,
+      officeId: string,
+      lawyerId: string,
+      db: DbClient = defaultDb,
+  ) {
+    return db.process.findMany({
+      where: {
+        clientId,
+        officeId,
+        responsibleLawyerId: lawyerId,
+      },
+      include: processInclude,
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  async findAllByClientAndLawyerIds(
+      clientId: string,
+      officeId: string,
+      lawyerIds: string[],
+      db: DbClient = defaultDb,
+  ) {
+    return db.process.findMany({
+      where: {
+        clientId,
+        officeId,
+        responsibleLawyerId: { in: lawyerIds },
+      },
+      include: processInclude,
+      orderBy: { createdAt: "desc" },
+    });
+  }
 };
