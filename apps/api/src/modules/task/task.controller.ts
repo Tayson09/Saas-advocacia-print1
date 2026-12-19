@@ -1,8 +1,7 @@
 import type { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
-
 import { TaskService } from "./task.service.js";
-import type { TaskInputCreate } from "./task.schema.js";
+import type { TaskInputCreate, TaskInputList } from "./task.schema.js";
 
 export const taskController = {
   async create(req: Request, res: Response) {
@@ -28,5 +27,17 @@ export const taskController = {
     const result = await TaskService.findAccessibleTasks({ userId, officeId, role});
 
     return res.status(StatusCodes.OK).json(result);
+  },
+
+  async listAllByProcess(req: Request, res: Response) {
+    const { processId } = req.params as TaskInputList;
+    const { userId, officeId, role } = res.locals;
+
+    const result = await TaskService.findAllByProcess(processId, officeId, userId, role);
+
+    return res.status(StatusCodes.OK).json({
+      results: result.length,
+      data: result,
+    });
   }
 };

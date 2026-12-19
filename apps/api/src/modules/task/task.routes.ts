@@ -9,7 +9,7 @@ const router = Router();
 
 /**
  * @openapi
- * /tasks:
+ * /task:
  *   post:
  *     summary: Criar tarefa
  *     description: Cria uma tarefa no escritório do usuário autenticado.
@@ -48,7 +48,7 @@ router.post(
 
 /**
  * @openapi
- * /tasks:
+ * /task:
  *   get:
  *     summary: Listar tarefas acessíveis
  *     description: |
@@ -79,6 +79,58 @@ router.get(
     "/",
     authenticate,
     taskController.list,
+);
+
+/**
+ * @openapi
+ * /task/process/{processId}:
+ *   get:
+ *     summary: Listar tarefas de um processo
+ *     description: |
+ *       Retorna todas as tarefas vinculadas ao processo informado,
+ *       desde que o usuário autenticado tenha permissão para acessá-lo.
+ *
+ *       Regras de acesso:
+ *       - ADMIN: pode visualizar as tarefas de qualquer processo do escritório.
+ *       - LAWYER: pode visualizar as tarefas dos processos pelos quais é responsável.
+ *       - SECRETARY: pode visualizar as tarefas dos processos dos advogados com os quais possui vínculo ativo.
+ *
+ *       O processo deve existir e pertencer ao escritório do usuário autenticado.
+ *     tags:
+ *       - Tarefas
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: processId
+ *         required: true
+ *         description: ID do processo cujas tarefas serão listadas.
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Tarefas do processo listadas com sucesso.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/TasksResponse"
+ *       401:
+ *         description: Usuário não autenticado.
+ *       403:
+ *         description: Usuário não possui permissão para acessar este processo.
+ *       404:
+ *         description: Processo não encontrado no escritório.
+ *       422:
+ *         description: ID do processo inválido.
+ *       500:
+ *         description: Erro interno do servidor.
+ */
+router.get(
+    "/process/:processId",
+    authenticate,
+    validate({ params: taskSchema.list.params }),
+    taskController.listAllByProcess
 );
 
 export default router;

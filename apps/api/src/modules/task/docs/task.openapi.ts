@@ -128,10 +128,18 @@ export const taskOpenApiSchemas = {
     },
   },
   TasksResponse: {
-    type: "array",
-    description: "Lista de tarefas acessíveis ao usuário autenticado.",
-    items: {
-      $ref: "#/components/schemas/TaskResponse",
+    type: "object",
+    properties: {
+      results: {
+        type: "integer",
+        example: 2,
+      },
+      data: {
+        type: "array",
+        items: {
+          $ref: "#/components/schemas/TaskResponse",
+        },
+      },
     },
   },
 };
