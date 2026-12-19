@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { DeadlineService } from "./deadline.service.js";
 import { StatusCodes } from "http-status-codes";
-import { DeadlineInputCreate } from "./deadline.schema.js";
+import { DeadlineInputCreate, DeadlineInputList } from "./deadline.schema.js";
 
 export const DeadlineController = {
   async create(req: Request, res: Response) {
@@ -29,4 +29,19 @@ export const DeadlineController = {
       data: result,
     });
   },
+
+  async listByProcessId(req: Request, res: Response) {
+    const { processId } = req.params as DeadlineInputList;
+    const result = await DeadlineService.listByProcessId(
+        processId,
+        res.locals.officeId,
+        res.locals.userId,
+        res.locals.role,
+    );
+
+    return res.status(StatusCodes.OK).json({
+      results: result.length,
+      data: result,
+    });
+  }
 };
