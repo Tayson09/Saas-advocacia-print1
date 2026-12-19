@@ -36,6 +36,12 @@ export const deadlineSchema = {
         path: ["clientId"],
       }),
   },
+  list: {
+    params: z.object({
+      processId: z.uuid("O ID do processo deve ser um UUID válido")
+    })
+  }
 };
 
 export type DeadlineInputCreate = z.infer<typeof deadlineSchema.create.body>;
+export type DeadlineInputList = z.infer<typeof deadlineSchema.list.params>;

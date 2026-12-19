@@ -12,6 +12,7 @@ import { UserRole } from "../../generated/prisma/enums.js";
 import { linkRepository } from "../lawyer-secretary-links/lawyer-secretary-links.repository.js";
 import normalizeDate from "../lawyer-secretary-links/lawyer-secretary-links.service.js";
 import { userRepository } from "../user/user.repositories.js";
+import {hasProcessAccess} from "../task/task.service.js";
 
 export const DeadlineService = {
   async create(
@@ -209,4 +210,21 @@ export const DeadlineService = {
         StatusCodes.FORBIDDEN,
     );
   },
+
+  async listByProcessId(processId: string, officeId: string, userId: string, role: UserRole) {
+    // verificar se o processo existe e se tem algum vinculo com o usuario autenticado
+    const process= await ProcessRepository.findByIdAndOfficeId(processId, officeId);
+    if (!process) {
+      throw new AppError("Processo não encontrado.", StatusCodes.NOT_FOUND, "PROCESS_NOT_FOUND");
+    }
+
+  //verificar se o usuario tem autorização para acessar esse processo
+    const hasAccess = await hasProcessAccess(process.responsibleLawyerId, userId, role);
+
+    if (!hasAccess) {
+      throw new AppError("Você não tem permissão para acessar este processo.", StatusCodes.FORBIDDEN);
+    }
+
+    return DeadlineRepository.findByProcessId(processId, officeId);
+  }
 };

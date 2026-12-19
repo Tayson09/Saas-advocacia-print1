@@ -8,7 +8,7 @@ const router = Router();
 
 /**
  * @openapi
- * /deadlines:
+ * /deadline:
  *   post:
  *     summary: Cadastra um prazo
  *     description: |
@@ -67,7 +67,7 @@ router.post(
 
 /**
  * @swagger
- * /api/deadlines/accessible:
+ * /deadline/accessible:
  *   get:
  *     summary: Listar prazos acessíveis
  *     description: |
@@ -96,5 +96,54 @@ router.post(
  *         description: Usuário não possui permissão para visualizar os prazos.
  */
 router.get("/accessible", authenticate, DeadlineController.listAccessible);
+
+/**
+ * @openapi
+ * /deadline/process/{processId}:
+ *   get:
+ *     summary: Listar prazos de um processo
+ *     description: |
+ *       Retorna todos os prazos vinculados ao processo informado.
+ *
+ *       Regras de acesso:
+ *       - ADMIN: pode visualizar os prazos de qualquer processo do escritório.
+ *       - LAWYER: pode visualizar os prazos dos processos pelos quais é responsável.
+ *       - SECRETARY: pode visualizar os prazos dos processos dos advogados com os quais possui vínculo ativo.
+ *
+ *       O processo deve existir e pertencer ao escritório do usuário autenticado.
+ *     tags:
+ *       - Deadlines
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: processId
+ *         required: true
+ *         description: ID do processo cujos prazos serão listados.
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Prazos do processo listados com sucesso.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DeadlinesByProcessResponse'
+ *       401:
+ *         description: Usuário não autenticado.
+ *       403:
+ *         description: Usuário não possui permissão para acessar este processo.
+ *       404:
+ *         description: Processo não encontrado no escritório.
+ *       422:
+ *         description: ID do processo inválido.
+ */
+router.get(
+    "/process/:processId",
+    authenticate,
+    validate({ params: deadlineSchema.list.params }),
+    DeadlineController.listByProcessId
+);
 
 export default router;

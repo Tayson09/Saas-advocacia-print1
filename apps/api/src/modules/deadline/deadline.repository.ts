@@ -1,5 +1,5 @@
 import { DbClient, defaultDb } from "../../lib/db.js";
-import { DeadlineInputCreate } from "./deadline.schema.js";
+import { DeadlineInputCreate, DeadlineInputList } from "./deadline.schema.js";
 
 const deadlineInclude = {
   process: {
@@ -100,6 +100,16 @@ export const DeadlineRepository = {
       orderBy: { dueDate: "asc" },
     });
   },
+
+ async findByProcessId(processId: string, officeId: string, db: DbClient = defaultDb) {
+    return db.deadline.findMany({
+      where: {
+        processId,
+        officeId,
+      },
+      orderBy: { dueDate: 'asc' },
+    });
+ },
 
   async create(
     data: DeadlineInputCreate,
