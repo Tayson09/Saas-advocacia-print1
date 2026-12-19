@@ -189,4 +189,10 @@ export const ProcessRepository = {
       },
     });
   },
+
+  async findByIdAndOfficeId(processId: string, officeId: string, db: DbClient = defaultDb)  {
+    return db.process.findFirst({
+      where: { id: processId, officeId },
+    });
+  },
 };
