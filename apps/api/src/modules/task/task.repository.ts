@@ -6,6 +6,32 @@ export type TaskCreateData = TaskInputCreate & {
   createdById: string;
 };
 
+const taskInclude = {
+  createdBy: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+    },
+  },
+  assignedTo: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+    },
+  },
+  deadline: {
+    select: { id: true, title: true, dueDate: true, type: true, status: true}
+  },
+  process: {
+    select: { id: true, cnj: true, status: true, clientId: true, responsibleLawyerId: true }
+  },
+  client: {
+    select: { id: true, name: true, type: true, responsibleLawyerId: true }
+  },
+}
+
 export const taskRepository = {
   findById(id: string, officeId: string, db: DbClient = defaultDb) {
     return db.task.findFirst({
@@ -13,83 +39,68 @@ export const taskRepository = {
         id,
         officeId,
       },
-      include: {
-        createdBy: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-        assignedTo: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-        deadline: true,
-        process: true,
-        client: true,
-      },
+      include: taskInclude,
+      orderBy: { createdAt: 'desc' },
     });
   },
 
   create(data: TaskCreateData, db: DbClient = defaultDb) {
     return db.task.create({
       data,
-      include: {
-        createdBy: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-        assignedTo: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-        deadline: true,
-        process: true,
-        client: true,
-      },
+      include: taskInclude,
     });
   },
 
-  list(officeId: string, db: DbClient = defaultDb) {
+  findAllByOffice(officeId: string, db: DbClient = defaultDb) {
     const tasks = db.task.findMany({
       where: {
         officeId,
       },
-      include: {
-        createdBy: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-        assignedTo: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-        deadline: true,
-        process: true,
-        client: true,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
+      include: taskInclude,
+      orderBy: {  createdAt: "desc" },
     });
 
     return tasks;
   },
+
+  async findAllByLawyer(officeId: string, lawyerId: string, db: DbClient = defaultDb) {
+    const tasks = db.task.findMany({
+      where: {
+        officeId,
+        OR: [
+          {createdById: lawyerId},
+          {assignedToId: lawyerId},
+          {
+            process: {responsibleLawyerId: lawyerId},
+          },
+          {
+            client: {responsibleLawyerId: lawyerId},
+          }
+        ],
+      },
+      include: taskInclude,
+      orderBy: { createdAt: 'desc' },
+    })
+  },
+
+  async findAllByLawyerIds(officeId: string, secretaryId: string, lawyerIds: string[], db: DbClient = defaultDb) {
+    const tasks = db.task.findMany({
+      where: {
+        officeId,
+        OR: [
+          { createdById: secretaryId },
+          { assignedToId: secretaryId },
+          {
+            process: { responsibleLawyerId: { in: lawyerIds } },
+          },
+          {
+            client: {responsibleLawyerId: { in: lawyerIds } },
+          },
+        ],
+      },
+      include: taskInclude,
+      orderBy: { createdAt: 'desc'},
+    })
+  }
 };
 

@@ -46,4 +46,39 @@ router.post(
   taskController.create,
 );
 
+/**
+ * @swagger
+ * /api/tasks:
+ *   get:
+ *     summary: Listar tarefas acessíveis
+ *     description: |
+ *       Retorna as tarefas que o usuário autenticado tem permissão para visualizar.
+ *
+ *       - ADMIN: visualiza todas as tarefas do escritório.
+ *       - LAWYER: visualiza tarefas criadas por ele, lhe atribuídas ou vinculadas aos seus processos e clientes.
+ *       - SECRETARY: visualiza tarefas próprias, lhe atribuídas ou vinculadas aos processos e clientes dos advogados com vínculo ativo.
+ *     tags:
+ *       - Tasks
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de tarefas acessíveis ao usuário.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TasksResponse'
+ *       401:
+ *         description: Usuário não autenticado.
+ *       403:
+ *         description: Usuário sem permissão para acessar as tarefas.
+ *       500:
+ *         description: Erro interno do servidor.
+ */
+router.get(
+    "/",
+    authenticate,
+    taskController.list
+);
+
 export default router;

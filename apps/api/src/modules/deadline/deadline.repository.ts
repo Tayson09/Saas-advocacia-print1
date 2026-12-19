@@ -13,6 +13,7 @@ const deadlineInclude = {
     select: {
       id: true,
       name: true,
+      responsibleLawyerId: true,
     },
   },
 } as const;

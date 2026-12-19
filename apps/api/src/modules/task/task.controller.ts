@@ -21,4 +21,12 @@ export const taskController = {
 
     return res.status(StatusCodes.CREATED).json(result);
   },
+
+  async list(req: Request, res: Response) {
+    const { userId, officeId, role } = res.locals;
+
+    const result = await TaskService.findAccessibleTasks({ userId, officeId, role});
+
+    return res.status(StatusCodes.OK).json(result);
+  }
 };
