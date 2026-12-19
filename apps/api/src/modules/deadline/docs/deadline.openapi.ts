@@ -220,4 +220,19 @@ export const deadlineOpenApiSchemas = {
       },
     },
   },
+  DeadlinesByProcessResponse: {
+    type: "object",
+    properties: {
+      results: {
+        type: "integer",
+        example: 2,
+      },
+      data: {
+        type: "array",
+        items: {
+          $ref: "#/components/schemas/DeadlineResponse",
+        },
+      },
+    },
+  },
 };

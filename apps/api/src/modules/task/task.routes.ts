@@ -40,25 +40,25 @@ const router = Router();
  *         description: Prazo, processo, cliente ou responsável não encontrado.
  */
 router.post(
-  "/",
-  authenticate,
-  validate({ body: taskSchema.create.body }),
-  taskController.create,
+    "/",
+    authenticate,
+    validate({ body: taskSchema.create.body }),
+    taskController.create,
 );
 
 /**
- * @swagger
- * /api/tasks:
+ * @openapi
+ * /tasks:
  *   get:
  *     summary: Listar tarefas acessíveis
  *     description: |
  *       Retorna as tarefas que o usuário autenticado tem permissão para visualizar.
  *
  *       - ADMIN: visualiza todas as tarefas do escritório.
- *       - LAWYER: visualiza tarefas criadas por ele, lhe atribuídas ou vinculadas aos seus processos e clientes.
- *       - SECRETARY: visualiza tarefas próprias, lhe atribuídas ou vinculadas aos processos e clientes dos advogados com vínculo ativo.
+ *       - LAWYER: visualiza tarefas criadas por ele, atribuídas a ele ou vinculadas aos seus processos e clientes.
+ *       - SECRETARY: visualiza tarefas próprias, atribuídas a ela ou vinculadas aos processos e clientes dos advogados com vínculo ativo.
  *     tags:
- *       - Tasks
+ *       - Tarefas
  *     security:
  *       - bearerAuth: []
  *     responses:
@@ -67,18 +67,18 @@ router.post(
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/TasksResponse'
+ *               $ref: "#/components/schemas/TasksResponse"
  *       401:
  *         description: Usuário não autenticado.
  *       403:
- *         description: Usuário sem permissão para acessar as tarefas.
+ *         description: Usuário sem permissão.
  *       500:
  *         description: Erro interno do servidor.
  */
 router.get(
     "/",
     authenticate,
-    taskController.list
+    taskController.list,
 );
 
 export default router;
