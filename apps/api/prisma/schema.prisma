@@ -215,6 +215,7 @@ model Office {
   processes Process[]
   subjects  Subject[]
   tasks     Task[]
+  deadlines Deadline[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -415,6 +416,9 @@ model Deadline {
   clientId String? @map("client_id") @db.Uuid
   client   Client? @relation(fields: [clientId], references: [id])
 
+  officeId String @map("office_id") @db.Uuid
+  office   Office @relation(fields: [officeId], references: [id], onDelete: Restrict)
+
   tasks Task[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -443,7 +447,7 @@ model Task {
   createdBy   User   @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
 
   assignedToId String @map("assigned_to_id") @db.Uuid
-  assignedTo   User  @relation("TaskAssignedTo", fields: [assignedToId], references: [id], onDelete: Restrict)
+  assignedTo   User   @relation("TaskAssignedTo", fields: [assignedToId], references: [id], onDelete: Restrict)
 
   deadlineId String?   @map("deadline_id") @db.Uuid
   deadline   Deadline? @relation(fields: [deadlineId], references: [id], onDelete: SetNull)

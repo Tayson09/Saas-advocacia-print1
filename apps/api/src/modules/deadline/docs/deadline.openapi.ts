@@ -1,7 +1,7 @@
 export const deadlineOpenApiSchemas = {
   CreateDeadline: {
     type: "object",
-    required: ["title", "processId", "dueDate", "type"],
+    required: ["title", "dueDate", "type"],
     properties: {
       title: {
         type: "string",
@@ -15,7 +15,14 @@ export const deadlineOpenApiSchemas = {
       processId: {
         type: "string",
         format: "uuid",
+        nullable: true,
         example: "550e8400-e29b-41d4-a716-446655440000",
+      },
+      clientId: {
+        type: "string",
+        format: "uuid",
+        nullable: true,
+        example: "550e8400-e29b-41d4-a716-446655440002",
       },
       dueDate: {
         type: "string",
@@ -57,6 +64,16 @@ export const deadlineOpenApiSchemas = {
         nullable: true,
       },
       processId: {
+        type: "string",
+        format: "uuid",
+        nullable: true,
+      },
+      clientId: {
+        type: "string",
+        format: "uuid",
+        nullable: true,
+      },
+      officeId: {
         type: "string",
         format: "uuid",
       },
@@ -129,6 +146,38 @@ export const deadlineOpenApiSchemas = {
               type: "string",
               nullable: true,
             },
+            process: {
+              type: "object",
+              nullable: true,
+              properties: {
+                id: {
+                  type: "string",
+                  format: "uuid",
+                },
+                cnj: {
+                  type: "string",
+                  example: "0000000-00.0000.0.00.0000",
+                },
+                responsibleLawyerId: {
+                  type: "string",
+                  format: "uuid",
+                },
+              },
+            },
+            client: {
+              type: "object",
+              nullable: true,
+              properties: {
+                id: {
+                  type: "string",
+                  format: "uuid",
+                },
+                name: {
+                  type: "string",
+                  example: "João da Silva",
+                },
+              },
+            },
             dueDate: {
               type: "string",
               format: "date-time",
@@ -144,23 +193,6 @@ export const deadlineOpenApiSchemas = {
             observation: {
               type: "string",
               nullable: true,
-            },
-            process: {
-              type: "object",
-              properties: {
-                id: {
-                  type: "string",
-                  format: "uuid",
-                },
-                cnj: {
-                  type: "string",
-                  example: "0000000-00.0000.0.00.0000",
-                },
-                responsibleLawyerId: {
-                  type: "string",
-                  format: "uuid",
-                },
-              },
             },
             assignedTo: {
               type: "object",
