@@ -153,7 +153,6 @@ export const TaskService = {
             responsibleLawyerId,
             createdById,
             userRole,
-            today,
         );
 
         if (!hasAccess) {
@@ -198,7 +197,6 @@ export const TaskService = {
         process.responsibleLawyerId,
         createdById,
         userRole,
-        today,
       );
 
       if (!hasAccess) {
@@ -225,7 +223,6 @@ export const TaskService = {
         client.responsibleLawyerId,
         createdById,
         userRole,
-        today,
       );
 
       if (!hasAccess) {
@@ -270,11 +267,10 @@ export const TaskService = {
 
 // Verifica se o usuário pode acessar uma entidade
 // vinculada a determinado advogado.
-async function hasProcessAccess(
+export async function hasProcessAccess(
     responsibleLawyerId: string,
     userId: string,
     userRole: UserRole,
-    today: Date,
 ) {
   if (userRole === "ADMIN") {
     return true;
@@ -285,6 +281,7 @@ async function hasProcessAccess(
   }
 
   if (userRole === "SECRETARY") {
+    const today = normalizeDate();
     return !!(await linkRepository.hasActiveLink(
         userId,
         responsibleLawyerId,
