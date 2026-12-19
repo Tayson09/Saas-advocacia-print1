@@ -153,5 +153,59 @@ export const ProcessService = {
       "FORBIDDEN",
     );
   },
+
+  async listByClient(
+      clientId: string,
+      officeId: string,
+      userId: string,
+      role: UserRole,
+  ) {
+    const client = await ProcessRepository.findClientById(
+        clientId,
+        officeId,
+    );
+
+    if (!client) {
+      throw new AppError(
+          "Cliente não encontrado.",
+          StatusCodes.NOT_FOUND,
+      );
+    }
+
+    if (role === "ADMIN") {
+      return ProcessRepository.findAllByClient(clientId, officeId);
+    }
+
+    if (role === "LAWYER") {
+      return ProcessRepository.findAllByClientAndLawyer(
+          clientId,
+          officeId,
+          userId,
+      );
+    }
+
+    if (role === "SECRETARY") {
+      const today = normalizeDate();
+
+      const lawyerIds = await linkRepository.findActiveLawyerIds(
+          userId,
+          today,
+      );
+
+      if (lawyerIds.length === 0) {
+        return [];
+      }
+
+      return ProcessRepository.findAllByClientAndLawyerIds(
+          clientId,
+          officeId,
+          lawyerIds,
+      );
+    }
+    throw new AppError(
+        "Você não tem permissão para acessar esses processos.",
+        StatusCodes.FORBIDDEN,
+    );
+  }
 };
 

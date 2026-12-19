@@ -59,6 +59,11 @@ export const processSchema = {
         ),
     }),
   },
+  list: {
+    params: z.object({
+      clientId: z.uuid("O ID do cliente deve ser um UUID válido."),
+    })
+  },
 
   find: {
     params: idParamsSchema,
@@ -67,3 +72,4 @@ export const processSchema = {
 
 export type ProcessInput = z.infer<typeof processSchema.create.body>;
 export type ProcessParamsInput = z.infer<typeof processSchema.find.params>;
+export type ProcessInputList = z.infer<typeof processSchema.list.params>;

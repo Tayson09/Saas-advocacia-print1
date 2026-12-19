@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
-import type { ProcessInput } from "./process.schema.js";
+import type { ProcessInput, ProcessInputList } from "./process.schema.js";
 import { ProcessService } from "./process.service.js";
 
 export const ProcessController = {
@@ -25,6 +25,23 @@ export const ProcessController = {
       res.locals.officeId,
       res.locals.userId,
       res.locals.role,
+    );
+
+    return res.status(StatusCodes.OK).json({
+      status: "success",
+      results: processes.length,
+      data: processes,
+    });
+  },
+
+  async listByClient(req: Request, res: Response) {
+    const { clientId } = req.params as ProcessInputList;
+
+    const processes = await ProcessService.listByClient(
+        clientId,
+        res.locals.officeId,
+        res.locals.userId,
+        res.locals.role,
     );
 
     return res.status(StatusCodes.OK).json({
