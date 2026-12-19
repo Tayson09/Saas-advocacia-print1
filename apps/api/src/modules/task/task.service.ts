@@ -13,32 +13,12 @@ import { userRepository } from "../user/user.repositories.js";
 
 import { linkRepository } from "../lawyer-secretary-links/lawyer-secretary-links.repository.js";
 import normalizeDate from "../lawyer-secretary-links/lawyer-secretary-links.service.js";
+import {Task} from "../../generated/prisma/client.js";
 
-// Verifica se o usuário pode acessar uma entidade
-// vinculada a determinado advogado.
-async function hasProcessAccess(
-  responsibleLawyerId: string,
-  userId: string,
-  userRole: UserRole,
-  today: Date,
-) {
-  if (userRole === "ADMIN") {
-    return true;
-  }
-
-  if (userRole === "LAWYER") {
-    return responsibleLawyerId === userId;
-  }
-
-  if (userRole === "SECRETARY") {
-    return !!(await linkRepository.hasActiveLink(
-      userId,
-      responsibleLawyerId,
-      today,
-    ));
-  }
-
-  return false;
+interface FindAccessibleTaskParams  {
+  officeId: string;
+  userId: string;
+  role: UserRole;
 }
 
 export const TaskService = {
@@ -132,39 +112,70 @@ export const TaskService = {
     }
 
     // RN09: valida associação com prazo.
+    // RN09: valida associação com prazo.
     if (data.deadlineId) {
       const deadline = await DeadlineRepository.findById(
-        data.deadlineId,
-        officeId,
+          data.deadlineId,
+          officeId,
       );
 
       if (!deadline) {
         throw new AppError(
-          "Prazo não encontrado.",
-          StatusCodes.NOT_FOUND,
-          "DEADLINE_NOT_FOUND",
+            "Prazo não encontrado.",
+            StatusCodes.NOT_FOUND,
+            "DEADLINE_NOT_FOUND",
         );
       }
 
-      if (data.processId && deadline.processId !== data.processId) {
+      // O processo da tarefa deve corresponder ao processo do prazo.
+      if (deadline.processId && deadline.processId !== data.processId) {
         throw new AppError(
-          "O prazo informado não pertence ao processo associado à tarefa.",
-          StatusCodes.BAD_REQUEST,
+            "O prazo informado não pertence ao processo associado à tarefa.",
+            StatusCodes.BAD_REQUEST,
         );
       }
 
-      const hasAccess = await hasProcessAccess(
-        deadline.process.responsibleLawyerId,
-        createdById,
-        userRole,
-        today,
-      );
-
-      if (!hasAccess) {
+      // O cliente da tarefa deve corresponder ao cliente do prazo.
+      if (deadline.clientId && deadline.clientId !== data.clientId) {
         throw new AppError(
-          "Você não tem permissão para associar esta tarefa a este prazo.",
-          StatusCodes.FORBIDDEN,
+            "O prazo informado não pertence ao cliente associado à tarefa.",
+            StatusCodes.BAD_REQUEST,
         );
+      }
+
+      // Verifica o acesso conforme o vínculo do prazo.
+      const responsibleLawyerId =
+          deadline.process?.responsibleLawyerId ??
+          deadline.client?.responsibleLawyerId;
+
+      if (responsibleLawyerId) {
+        const hasAccess = await hasProcessAccess(
+            responsibleLawyerId,
+            createdById,
+            userRole,
+            today,
+        );
+
+        if (!hasAccess) {
+          throw new AppError(
+              "Você não tem permissão para associar esta tarefa a este prazo.",
+              StatusCodes.FORBIDDEN,
+          );
+        }
+      } else {
+        // Prazo interno: sem processo ou cliente.
+        // Somente o criador, o responsável atribuído ou ADMIN
+        // podem associar tarefas a ele.
+        if (
+            userRole !== "ADMIN" &&
+            deadline.createdById !== createdById &&
+            deadline.assignedToId !== createdById
+        ) {
+          throw new AppError(
+              "Você não tem permissão para associar esta tarefa a este prazo.",
+              StatusCodes.FORBIDDEN,
+          );
+        }
       }
     }
 
@@ -235,4 +246,51 @@ export const TaskService = {
 
     return taskRepository.create(taskData);
   },
+
+  async findAccessibleTasks({ officeId, userId, role }: FindAccessibleTaskParams) {
+    if (role === "ADMIN") {
+      return taskRepository.findAllByOffice(officeId);
+    }
+
+    if (role === "LAWYER") {
+      return taskRepository.findAllByLawyer(officeId, userId);
+    }
+
+    if (role === "SECRETARY") {
+      const today = normalizeDate();
+      const lawyerIds = await linkRepository.findActiveLawyerIds(userId, today);
+
+      return taskRepository.findAllByLawyerIds(officeId, userId, lawyerIds);
+    }
+
+    throw new AppError("Usuário sem permissão para visualizar tarefas", StatusCodes.FORBIDDEN, "TASK_ACCESS_FORBIDDEN");
+  }
 };
+
+
+// Verifica se o usuário pode acessar uma entidade
+// vinculada a determinado advogado.
+async function hasProcessAccess(
+    responsibleLawyerId: string,
+    userId: string,
+    userRole: UserRole,
+    today: Date,
+) {
+  if (userRole === "ADMIN") {
+    return true;
+  }
+
+  if (userRole === "LAWYER") {
+    return responsibleLawyerId === userId;
+  }
+
+  if (userRole === "SECRETARY") {
+    return !!(await linkRepository.hasActiveLink(
+        userId,
+        responsibleLawyerId,
+        today,
+    ));
+  }
+
+  return false;
+}
