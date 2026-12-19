@@ -109,6 +109,7 @@ export const taskRepository = {
         officeId,
         processId: processId,
       },
+      include: taskInclude,
       orderBy: { createdAt: 'desc' },
     });
   },
