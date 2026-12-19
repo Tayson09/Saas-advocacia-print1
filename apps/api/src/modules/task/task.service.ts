@@ -13,7 +13,6 @@ import { userRepository } from "../user/user.repositories.js";
 
 import { linkRepository } from "../lawyer-secretary-links/lawyer-secretary-links.repository.js";
 import normalizeDate from "../lawyer-secretary-links/lawyer-secretary-links.service.js";
-import {Task} from "../../generated/prisma/client.js";
 
 interface FindAccessibleTaskParams  {
   officeId: string;
@@ -261,6 +260,21 @@ export const TaskService = {
     }
 
     throw new AppError("Usuário sem permissão para visualizar tarefas", StatusCodes.FORBIDDEN, "TASK_ACCESS_FORBIDDEN");
+  },
+
+  async findAllByProcess(processId: string, officeId: string, userId: string, role: UserRole) {
+    //verificar se o processo existe no escritorio do usuario autenticado
+    const process = await ProcessRepository.findByIdAndOfficeId(processId, officeId);
+    if (!process) {
+      throw new AppError("Processo não encontrado.", StatusCodes.NOT_FOUND, "PROCESS_NOT_FOUND");
+    }
+
+    const hasAccess = await hasProcessAccess(process.responsibleLawyerId, userId, role);
+    if (!hasAccess) {
+      throw new AppError("Você não tem permissão para acessar este processo.", StatusCodes.FORBIDDEN);
+    }
+
+    return taskRepository.findAllByProcessId(processId, officeId);
   }
 };
 
