@@ -16,3 +16,7 @@ guia_frontend_tarefas_prazos_verum.pdf
 apps/api/chartdb_result.json
 
 .idea/
+# cache de ferramentas
+.playwright-mcp/
+apps/api/.vitest/
+apps/api/C*Tempapi-log.txt
