@@ -49,7 +49,7 @@ export const test = base.extend<AppFixtures>({
   },
 
   page: async ({ electronApp }, use) => {
-    const page = await electronApp.firstWindow()
+    const page = await electronApp.firstWindow({ timeout: 60_000 })
     await page.waitForLoadState('domcontentloaded')
     await use(page)
   }
