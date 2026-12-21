@@ -98,7 +98,7 @@ function CadastroTarefa(): React.JSX.Element {
     setErrors((prev) => ({ ...prev, clientId: undefined, processId: undefined }))
   }
 
-  const deadlinesForProcess = deadlines.filter((d) => d.process.id === form.processId)
+  const deadlinesForProcess = deadlines.filter((d) => d.process?.id === form.processId)
 
   async function handleSubmit(event: FormEvent): Promise<void> {
     event.preventDefault()

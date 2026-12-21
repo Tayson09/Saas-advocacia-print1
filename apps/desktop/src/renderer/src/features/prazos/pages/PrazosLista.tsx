@@ -56,7 +56,7 @@ function PrazosLista(): React.JSX.Element {
     return deadlines.filter(
       (d) =>
         d.title.toLowerCase().includes(term) ||
-        d.process.cnj.includes(term)
+        (d.process?.cnj ?? '').includes(term)
     )
   }, [deadlines, query])
 
@@ -120,7 +120,7 @@ function PrazosLista(): React.JSX.Element {
                   <div>
                     <strong className="prazos-lista__item-name">{d.title}</strong>
                     <span className="prazos-lista__item-meta">
-                      {deadlineTypeLabels[d.type]} · {d.process.cnj} · {formatDate(d.dueDate)}
+                      {deadlineTypeLabels[d.type]}{d.process ? ` · ${d.process.cnj}` : ''} · {formatDate(d.dueDate)}
                     </span>
                   </div>
                 </div>
