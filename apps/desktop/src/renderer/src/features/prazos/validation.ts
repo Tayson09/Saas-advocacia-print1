@@ -1,9 +1,13 @@
 import type { DeadlineType } from './api'
 
+export type PrazoLinkType = 'none' | 'client' | 'process'
+
 export interface PrazoForm {
   title: string
   description: string
+  linkType: PrazoLinkType
   processId: string
+  clientId: string
   dueDate: string
   type: DeadlineType | ''
   observation: string
@@ -11,7 +15,7 @@ export interface PrazoForm {
 }
 
 export type PrazoFieldErrors = Partial<
-  Record<'title' | 'processId' | 'dueDate' | 'type', string>
+  Record<'title' | 'processId' | 'clientId' | 'dueDate' | 'type', string>
 >
 
 function todayStr(): string {
@@ -24,8 +28,11 @@ export function validatePrazoForm(form: PrazoForm): PrazoFieldErrors {
   if (!form.title.trim()) {
     errors.title = 'Informe o título do prazo.'
   }
-  if (!form.processId) {
+  if (form.linkType === 'process' && !form.processId) {
     errors.processId = 'Selecione o processo.'
+  }
+  if (form.linkType === 'client' && !form.clientId) {
+    errors.clientId = 'Selecione o cliente.'
   }
   if (!form.dueDate) {
     errors.dueDate = 'Informe a data de vencimento.'
