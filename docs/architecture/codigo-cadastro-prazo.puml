@@ -1,0 +1,192 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor whitesmoke
+left to right direction
+
+package "features/prazos" {
+
+    class "CadastroPrazo" as Component <<React component>> {
+        - form : PrazoForm
+        - errors : PrazoFieldErrors
+        - processes : ProcessSummary[]
+        - clients : ClientSummary[]
+        - assignees : UserOption[]
+        - saving : boolean
+        + handleLinkType(type: PrazoLinkType) : void
+        + handleSubmit(event: FormEvent) : Promise<void>
+    }
+
+    class validatePrazoForm <<function>> {
+        + validatePrazoForm(form: PrazoForm) : PrazoFieldErrors
+    }
+
+    class "PrazoForm" as FormType <<type>> {
+        title : string
+        description : string
+        linkType : PrazoLinkType
+        processId : string
+        clientId : string
+        dueDate : string
+        type : DeadlineType | ''
+        observation : string
+        assignedToId : string
+    }
+
+    class "PrazoFieldErrors" as ErrorsType <<type>> {
+        title? : string
+        processId? : string
+        clientId? : string
+        dueDate? : string
+        type? : string
+    }
+
+    enum PrazoLinkType {
+        none
+        process
+        client
+    }
+
+    class "prazos/api" as PrazosApi <<module>> {
+        + createDeadline(input: CreateDeadlineInput) : Promise<{ id }>
+        + listDeadlines() : Promise<DeadlineSummary[]>
+        + listDeadlinesByProcess(processId) : Promise<DeadlineSummary[]>
+        + listAvailableAssignees() : Promise<UserOption[]>
+    }
+
+    class CreateDeadlineInput <<type>> {
+        title : string
+        description? : string
+        officeId : string
+        processId? : string | null
+        clientId? : string | null
+        dueDate : string
+        type : DeadlineType
+        observation? : string
+        assignedToId? : string | null
+    }
+
+    enum DeadlineType {
+        FATAL
+        AUDIENCE
+        DILIGENCE
+    }
+}
+
+package "features/processos" {
+    class "processos/api" as ProcessosApi <<module>> {
+        + listProcesses() : Promise<ProcessSummary[]>
+        + listProcessesByClient(clientId) : Promise<ProcessSummary[]>
+    }
+
+    class ProcessSummary <<type>> {
+        id : string
+        cnj : string
+        client : { id; name }
+        responsibleLawyer : { id; name }
+    }
+}
+
+package "features/clientes" {
+    class "clientes/api" as ClientesApi <<module>> {
+        + listClients() : Promise<ClientSummary[]>
+    }
+
+    class ClientSummary <<type>> {
+        id : string
+        name : string
+    }
+}
+
+package "features/auth" {
+    class useAuth <<hook>> {
+        + user : SessionUser
+    }
+
+    class SessionUser <<interface>> {
+        id : string
+        name : string
+        email : string
+        role : string
+        officeId : string
+    }
+}
+
+package "shared/ui" {
+    class AppLayout <<component>>
+    class Input <<component>>
+    class Select <<component>>
+    class Button <<component>>
+    class Alert <<component>>
+    class useToast <<hook>> {
+        + success(msg) : void
+    }
+}
+
+package "lib" {
+    class apiRequest <<function>> {
+        + apiRequest<T>(path, init?) : Promise<T>
+    }
+
+    class ApiError <<class>> {
+        + message : string
+        + statusCode : number
+    }
+}
+
+Component --> validatePrazoForm : valida antes\nde submeter
+Component --> PrazosApi : createDeadline\nlistAvailableAssignees
+Component --> ProcessosApi : listProcesses
+Component --> ClientesApi : listClients
+Component --> useAuth : lê officeId\ndo usuário
+Component --> useToast : exibe toast\nde sucesso
+Component ..> FormType : estado interno
+Component ..> ErrorsType : estado de erros
+Component ..> PrazoLinkType : controla\nvínculo ativo
+Component ..> AppLayout
+Component ..> Input
+Component ..> Select
+Component ..> Button
+Component ..> Alert
+
+validatePrazoForm ..> FormType : recebe
+validatePrazoForm ..> ErrorsType : retorna
+validatePrazoForm ..> PrazoLinkType : verifica\ntipo de vínculo
+
+PrazosApi --> apiRequest : HTTP
+PrazosApi ..> CreateDeadlineInput
+PrazosApi ..> DeadlineType
+ProcessosApi --> apiRequest : HTTP
+ProcessosApi ..> ProcessSummary
+ClientesApi --> apiRequest : HTTP
+ClientesApi ..> ClientSummary
+
+apiRequest ..> ApiError : lança em\nrespostas de erro
+
+useAuth ..> SessionUser : retorna
+
+Component ..> CreateDeadlineInput : monta payload\nno submit
+
+note bottom of Component
+  linkType controla o payload enviado:
+  linkType=process → processId preenchido, clientId=null
+  linkType=client  → clientId preenchido, processId=null
+  linkType=none    → ambos null
+  officeId sempre vem de useAuth().user.officeId
+end note
+
+note right of validatePrazoForm
+  Regras de validação:
+  título obrigatório,
+  dueDate >= hoje,
+  type obrigatório,
+  processId obrigatório se linkType=process,
+  clientId obrigatório se linkType=client
+end note
+
+legend right
+  |= Seta |= Significado |
+  | ""-->"" (linha contínua) | **Dependência forte:** a origem chama diretamente a destino em tempo de execução. |
+  | ""..>"" (linha tracejada) | **Dependência fraca:** a origem usa a destino apenas como tipo ou recurso pontual. |
+endlegend
+@enduml
