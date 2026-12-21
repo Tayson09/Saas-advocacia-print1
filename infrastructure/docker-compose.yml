@@ -62,6 +62,25 @@ services:
       - "127.0.0.1:8080:80"
     environment:
       DISABLE_ANALYTICS: "true"
-      
+
+  structurizr:
+    image: structurizr/structurizr:latest
+    command: local
+    profiles:
+      - docs
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ../docs/architecture:/usr/local/structurizr
+
+  plantuml:
+    image: plantuml/plantuml-server:jetty
+    profiles:
+      - docs
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8080"
+
 volumes:
   postgres_data:

@@ -1,0 +1,135 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor whitesmoke
+left to right direction
+
+package "modules/process" {
+
+    class "process.routes" as Routes <<router>> {
+        POST /
+        GET /
+        GET /client/:clientId
+    }
+
+    class ProcessController <<object>> {
+        + create(req, res) : Response
+        + listAccessible(req, res) : Response
+        + listByClient(req, res) : Response
+    }
+
+    class ProcessService <<object>> {
+        + create(data, officeId, userId, role) : Process
+        + listAccessible(officeId, userId, role) : Process[]
+        + listByClient(clientId, officeId, userId, role) : Process[]
+    }
+
+    class ProcessRepository <<object>> {
+        + findByCnj(cnj, officeId)
+        + findClientById(clientId, officeId)
+        + findLawyerById(lawyerId, officeId)
+        + findSubjectsByIds(subjectIds, officeId)
+        + create(data, responsibleLawyerId, officeId, createdById)
+        + findAllByOffice(officeId)
+        + findAllByLawyer(officeId, lawyerId)
+        + findAllByLawyerIds(officeId, lawyerIds)
+        + findAllByClient(clientId, officeId)
+        + findAllByClientAndLawyer(clientId, officeId, lawyerId)
+        + findAllByClientAndLawyerIds(clientId, officeId, lawyerIds)
+        + findById(processId, officeId)
+        + findByIdAndOfficeId(processId, officeId)
+    }
+
+    class processSchema <<zod>> {
+        + create.body
+        + list.params
+        + find.params
+    }
+
+    class ProcessInput <<type>> {
+        cnj : string
+        status : ProcessStatus
+        clientId : string
+        class : string?
+        court : string?
+        district : string?
+        subjectIds : string[]
+    }
+
+    class ProcessInputList <<type>> {
+        clientId : string
+    }
+}
+
+package "modules/lawyer-secretary-links" {
+    class linkRepository <<object>> {
+        + hasActiveLink(secretaryId, lawyerId, today)
+        + findActiveLawyerIds(secretaryId, today) : string[]
+    }
+
+    class normalizeDate <<function>> {
+        + normalizeDate() : Date
+    }
+}
+
+package "shared" {
+    class authenticate <<middleware>>
+    class validate <<middleware>>
+
+    class AppError {
+        + message : string
+        + statusCode : StatusCodes
+        + code : string
+    }
+
+    class DbClient <<Prisma>>
+
+    enum UserRole {
+        ADMIN
+        LAWYER
+        SECRETARY
+    }
+}
+
+Routes --> authenticate : 1º
+Routes --> validate : 2º
+Routes --> ProcessController : 3º
+Routes ..> processSchema : fornece schema\nao validate
+processSchema ..> ProcessInput : infere
+processSchema ..> ProcessInputList : infere
+
+ProcessController --> ProcessService : delega
+ProcessController ..> ProcessInput
+ProcessController ..> ProcessInputList
+
+ProcessService --> ProcessRepository : usa
+ProcessService --> linkRepository : verifica vínculo\nadvogado-secretária
+ProcessService ..> normalizeDate
+ProcessService ..> AppError : lança
+ProcessService ..> UserRole
+
+ProcessRepository --> DbClient : consultas
+ProcessRepository ..> ProcessInput
+
+note right of ProcessRepository
+  Todos os métodos recebem
+  também db : DbClient
+  (omitido para legibilidade)
+end note
+
+note bottom of ProcessService
+  Regras em create():
+  CNJ único no escritório,
+  cliente existe, tem advogado responsável,
+  LAWYER só cria p/ seus clientes,
+  SECRETARY precisa de vínculo ativo,
+  assuntos pertencem ao escritório
+end note
+
+legend right
+  |= Seta |= Significado |
+  | ""-->"" (linha contínua) | **Dependência forte:** a origem chama diretamente a destino em tempo de execução (ex.: o service chama o repository). |
+  | ""..>"" (linha tracejada) | **Dependência fraca:** a origem só usa a destino como tipo, valor ou recurso, sem guardá-la nem orquestrá-la (ex.: o service lança ''AppError'' e usa ''UserRole''). |
+  | Número (1º, 2º, 3º) | Ordem em que a rota executa o pipeline. |
+endlegend
+@enduml

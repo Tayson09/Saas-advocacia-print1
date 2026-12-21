@@ -1,0 +1,276 @@
+{
+  "configuration" : { },
+  "description" : "Arquitetura C4 do sistema de gestão para escritórios de advocacia",
+  "documentation" : { },
+  "id" : 1,
+  "lastModifiedDate" : "2026-12-21T13:42:41Z",
+  "model" : {
+    "people" : [ {
+      "description" : "Gerencia o escritório, usuários e vínculos",
+      "id" : "1",
+      "name" : "Administrador",
+      "properties" : {
+        "structurizr.dsl.identifier" : "admin"
+      },
+      "relationships" : [ {
+        "description" : "Administra o escritório",
+        "destinationId" : "4",
+        "id" : "14",
+        "sourceId" : "1",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Acessa",
+        "destinationId" : "5",
+        "id" : "17",
+        "sourceId" : "1",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Cadastra e acompanha clientes e processos",
+      "id" : "2",
+      "name" : "Advogado",
+      "properties" : {
+        "structurizr.dsl.identifier" : "advogado"
+      },
+      "relationships" : [ {
+        "description" : "Gerencia clientes e processos",
+        "destinationId" : "4",
+        "id" : "15",
+        "sourceId" : "2",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Acessa",
+        "destinationId" : "5",
+        "id" : "18",
+        "sourceId" : "2",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Auxilia advogados com os quais possui vínculo ativo",
+      "id" : "3",
+      "name" : "Secretária",
+      "properties" : {
+        "structurizr.dsl.identifier" : "secretaria"
+      },
+      "relationships" : [ {
+        "description" : "Auxilia no cadastro de processos",
+        "destinationId" : "4",
+        "id" : "16",
+        "sourceId" : "3",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Acessa",
+        "destinationId" : "5",
+        "id" : "19",
+        "sourceId" : "3",
+        "tags" : "Relationship",
+        "technology" : "HTTPS"
+      } ],
+      "tags" : "Element,Person"
+    } ],
+    "softwareSystems" : [ {
+      "containers" : [ {
+        "description" : "Interface para administradores, advogados e secretárias",
+        "documentation" : { },
+        "id" : "5",
+        "name" : "Aplicação Web",
+        "properties" : {
+          "structurizr.dsl.identifier" : "webapp"
+        },
+        "relationships" : [ {
+          "description" : "Faz chamadas",
+          "destinationId" : "6",
+          "id" : "20",
+          "sourceId" : "5",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Chama",
+          "destinationId" : "7",
+          "id" : "22",
+          "sourceId" : "5",
+          "tags" : "Relationship",
+          "technology" : "JSON/HTTPS"
+        } ],
+        "tags" : "Element,Container,WebBrowser",
+        "technology" : "Front-end"
+      }, {
+        "components" : [ {
+          "description" : "Rotas /processes com autenticação e validação",
+          "documentation" : { },
+          "id" : "7",
+          "name" : "process.routes",
+          "properties" : {
+            "structurizr.dsl.identifier" : "processRoutes"
+          },
+          "relationships" : [ {
+            "description" : "Valida entrada com",
+            "destinationId" : "12",
+            "id" : "23",
+            "sourceId" : "7",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha para",
+            "destinationId" : "8",
+            "id" : "24",
+            "sourceId" : "7",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Express Router"
+        }, {
+          "description" : "Recebe requisições HTTP e devolve respostas",
+          "documentation" : { },
+          "id" : "8",
+          "name" : "ProcessController",
+          "properties" : {
+            "structurizr.dsl.identifier" : "processController"
+          },
+          "relationships" : [ {
+            "description" : "Delega para",
+            "destinationId" : "9",
+            "id" : "25",
+            "sourceId" : "8",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Express Controller"
+        }, {
+          "description" : "Regras de negócio de processos e permissões por perfil",
+          "documentation" : { },
+          "id" : "9",
+          "name" : "ProcessService",
+          "properties" : {
+            "structurizr.dsl.identifier" : "processService"
+          },
+          "relationships" : [ {
+            "description" : "Usa",
+            "destinationId" : "10",
+            "id" : "26",
+            "sourceId" : "9",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Verifica vínculo com",
+            "destinationId" : "11",
+            "id" : "27",
+            "sourceId" : "9",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "TypeScript Service"
+        }, {
+          "description" : "Acesso aos dados de processos",
+          "documentation" : { },
+          "id" : "10",
+          "name" : "ProcessRepository",
+          "properties" : {
+            "structurizr.dsl.identifier" : "processRepository"
+          },
+          "relationships" : [ {
+            "description" : "Lê e grava",
+            "destinationId" : "13",
+            "id" : "28",
+            "sourceId" : "10",
+            "tags" : "Relationship",
+            "technology" : "Prisma / SQL"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Prisma"
+        }, {
+          "description" : "Vínculos ativos entre advogados e secretárias",
+          "documentation" : { },
+          "id" : "11",
+          "name" : "linkRepository",
+          "properties" : {
+            "structurizr.dsl.identifier" : "linkRepository"
+          },
+          "relationships" : [ {
+            "description" : "Lê",
+            "destinationId" : "13",
+            "id" : "29",
+            "sourceId" : "11",
+            "tags" : "Relationship",
+            "technology" : "Prisma / SQL"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Prisma"
+        }, {
+          "description" : "Validação de entrada das requisições",
+          "documentation" : { },
+          "id" : "12",
+          "name" : "processSchema",
+          "properties" : {
+            "structurizr.dsl.identifier" : "processSchema"
+          },
+          "tags" : "Element,Component",
+          "technology" : "Zod"
+        } ],
+        "description" : "Expõe as funcionalidades via REST/JSON",
+        "documentation" : { },
+        "id" : "6",
+        "name" : "API",
+        "properties" : {
+          "structurizr.dsl.identifier" : "api"
+        },
+        "relationships" : [ {
+          "description" : "Lê e grava",
+          "destinationId" : "13",
+          "id" : "21",
+          "sourceId" : "6",
+          "tags" : "Relationship",
+          "technology" : "Prisma / SQL"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Node.js, Express, TypeScript"
+      }, {
+        "description" : "Armazena escritórios, usuários, clientes, processos e vínculos",
+        "documentation" : { },
+        "id" : "13",
+        "name" : "Banco de Dados",
+        "properties" : {
+          "structurizr.dsl.identifier" : "banco"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "PostgreSQL"
+      } ],
+      "description" : "Gerencia clientes, processos, assuntos e vínculos entre advogados e secretárias",
+      "documentation" : { },
+      "id" : "4",
+      "name" : "Sistema de Advocacia",
+      "properties" : {
+        "structurizr.dsl.identifier" : "sistema"
+      },
+      "tags" : "Element,Software System"
+    } ]
+  },
+  "name" : "Verum",
+  "properties" : {
+    "structurizr.inspection.error" : "24",
+    "structurizr.inspection.info" : "0",
+    "structurizr.inspection.ignore" : "0",
+    "structurizr.inspection.warning" : "0"
+  },
+  "views" : {
+    "configuration" : {
+      "properties" : {
+        "plantuml.url" : "http://localhost:8082"
+      },
+      "styles" : { },
+      "terminology" : { }
+    },
+    "imageViews" : [ {
+      "content" : "http://localhost:8082/svg/ZLVDRXit4BuRy3iCT97io79_RelKZM8RXGitDgGKHT3sG2r74krTSaDovIXD7iRe8KY1ddBBiVjY7N9tjJzQopO4QvVppSmtmvaXzS9OfcqQH_jxvbR8X6aMGnWnOyRMQZ5BBLw4Iax5UuHlwXYpP5pT2Rc0EOiCraKp5jukj4ebFrMHqd2t51PDh6u95U7SWbMWnM9fWGkDeHLAxk_jxoManXO8lLZnD49pd6WLeZ4z-Ck9WVuyCUWLWX7v8CCzO0Oc_X6UF_Th-kJ4AK7nTtqrVGt7rVjFvzklOIHGskCW_xxWkVXZq_DrxlXKIQjL5A4cXsfsGp4q7Jw3K2EpED3uTWWQpG44C46JAEbILS4YOUmuT3R5B7eQ_ENwr5FS0UvcFKMz4Y4-HfapouQWvdF2Nl0Xf0Qr-wQ0qRaghEs8ub7Tt_zyCAWo_KzWK5hfZdQ2YJB2Ahr-CE2va9mSovj1A6ygXmTjJ4xjvVg2Tz3RGb-okpLgZuxyuqxqDFNKZCERWSdVwF41bSOUwNpJNSuljpmD2ontbhVSZgFevVhAGmSFSlEWt79jJykWTi5TBDiQfblbmPtV1H-NYUwicDqSMnOSsLr6jcdxpIs6q4x23aX-hWhv3frM4HV0QRZ4c541lrUykrr7CyNNxMuQ-JbiscmQozrTSo6Jr98_kqwmwP1QX5hFq9aW5zKgdHusDLLFJlrxJQl8QuTgxhTS_x4cKAcsNG8kt5BOAQiwPoFTFHzyf9TaiJlQRjvawcFdKPNNof51sXKwKDT7aP2t-SbLUNPhJnXBIsR6T2Yky9BmWut9UaaEwGZbRBrTthdUfgmRohdAO-cHIiSiekF-ZAgBECvJwK_eDii6Rk3CkeS7qaIN1OsybGwMsYKbMOIverXm7k4T0KzEwh0LUU5Ta3fed2JdMjDTey4nfdrs_hUBxrbHkQUAE_5qyz9ecZ2NjYgWxlTibWyJ8dUjXObPHGnb6iElT7HDwDYgyngV_NBngdgz7F_svdnIlK_FJoVdhyUJDyrS5XUSewEJPk82-FQ_hmtn9c41VDSIRTzV0lY-XXcDJbgZ9u2vqXBfsc3ymX-IgOq7sk46sAat1aa0GivHFmhqVLY1z_UsYTRebnUP03X6k61TyBQ7fs0SYvhpqatDSwrx0xgMi4vigyq3MA4MDEmPhB9_PPX6YfB8Lsf15-XYOcJtMcmRS_mQRTQ9s9H-GED1Pf-wxPI5M8klnj7HtfHoG7KlJHfPPhgmsvdTtvEAoYs_qglvTh9S9RzMN1cWJvnzjlwPhluumzW9BOjdsUSO-CpDaOA84mnKBApW2jpH1RJPOYPSxN6asOUIW_EyOJ1JrgguHg78WBCqmOMctmaObtUeWy0jdxxw6RAlKeIAJ06QK0kRVT523PqqFmOGy1sL1j889VLowyhhLtQ_miYZyqu6atqX7u91SWm6wNGih1WFshGtDHg6mZ0guarX0AFvdRkcwP9AIsbAK5kKeVFS8DYCdrBZNlqUEFKFFy2K9h__5WlfwuyuV_0owFLentiz652jBfdRRqiCKdP0iiF3Cqp8LlQF32a8Qd-BmU4XC51atULloQY5tKytsZQV7XU3iS8bC7OvIfGB2jzXc6QVihyL3F3TA015wSWhCZVXKbYMoC6euaOLLd6pceLumtWdDvAn1ZUNU-hB6gDGnGgiIDJGZIrg4vMwoakreHL3AekKQPxT7qKC9Bqg_JObLPslj8dd7GRzVjbr_JwWzzZlbotMxrV1lCg-ngWf0JIaXsuS3zsyTQ5SQKxUw4FkYAvMj5a-OzOb9X49Klpe3L70-VRkxxsW__HZ_Ny0",
+      "contentType" : "image/svg+xml",
+      "description" : "Controller, service, repository e dependências",
+      "elementId" : "9",
+      "key" : "Codigo_Process",
+      "name" : "Nível 4 - Código: módulo Process",
+      "order" : 1,
+      "title" : "Nível 4 - Código: módulo Process"
+    } ]
+  }
+}
