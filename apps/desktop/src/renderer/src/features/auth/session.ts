@@ -10,6 +10,7 @@ export interface SessionUser {
   name: string
   email: string
   role: string
+  officeId: string
 }
 
 export interface Session {

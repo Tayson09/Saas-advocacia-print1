@@ -5,7 +5,7 @@ z.object({
 });
 const requiredDate = (message: string) =>
   z.iso
-    .date(`${message} deve estar no formato AAAA-MM-DD.`)
+    .date({ error: `${message} deve estar no formato AAAA-MM-DD.` })
     .transform((val) => new Date(val));
 
 const deadlineFields = {

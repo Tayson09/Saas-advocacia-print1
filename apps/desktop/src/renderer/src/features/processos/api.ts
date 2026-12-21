@@ -58,6 +58,11 @@ export async function listSubjects(): Promise<SubjectOption[]> {
   return data.data ?? []
 }
 
+export async function listProcessesByClient(clientId: string): Promise<ProcessSummary[]> {
+  const data = await apiRequest<{ data?: ProcessSummary[] }>(`/process/client/${clientId}`)
+  return data.data ?? []
+}
+
 export const processStatusLabels: Record<ProcessStatus, string> = {
   ACTIVE: 'Ativo',
   ARCHIVED: 'Arquivado',

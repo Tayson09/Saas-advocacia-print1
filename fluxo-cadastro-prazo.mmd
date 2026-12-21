@@ -1,0 +1,23 @@
+flowchart TD
+    A([Usuário acessa /prazos/novo]) --> B[Carrega processos, clientes, responsáveis]
+    B --> C[Renderiza formulário\nlinkType = none]
+
+    C --> D{Usuário escolhe vínculo}
+    D -->|Nenhum| E[Esconde selects]
+    D -->|Processo| F[Exibe Select de Processo]
+    D -->|Cliente| G[Exibe Select de Cliente]
+
+    F --> H[Seleciona processo\nExibe dados do processo]
+    G --> I[Seleciona cliente]
+
+    E & H & I --> J[Preenche título, tipo, data, responsável]
+    J --> K[Clica em Cadastrar prazo]
+
+    K --> L{validatePrazoForm}
+    L -->|Erros| M[Exibe erros inline\nNão envia]
+    M --> J
+
+    L -->|Válido| N[POST /api/deadline\nofficeId · processId · clientId]
+
+    N -->|201| O[Toast sucesso\nnavega para /prazos]
+    N -->|4xx/5xx| P[Alert de erro\nPermance na tela]

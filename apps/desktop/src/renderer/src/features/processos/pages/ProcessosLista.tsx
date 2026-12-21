@@ -108,7 +108,7 @@ function ProcessosLista(): React.JSX.Element {
         ) : (
           <ul className="processos__list">
             {filtered.map((p) => (
-              <li key={p.id} className="processos__item">
+              <li key={p.id} className="processos__item" onClick={() => navigate(`/processos/${p.id}`)}>
                 <div className="processos__item-main">
                   <span className="processos__item-icon">
                     <Gavel size={16} />

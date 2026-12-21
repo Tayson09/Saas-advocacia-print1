@@ -8,13 +8,15 @@ export interface MockUser {
   name: string
   email: string
   role: string
+  officeId: string
 }
 
 export const DEFAULT_USER: MockUser = {
   id: 'user-e2e-1',
   name: 'Dra. Ana Advogada',
   email: 'ana@escritorio.com',
-  role: 'ADMIN'
+  role: 'ADMIN',
+  officeId: 'office-e2e-1'
 }
 
 export interface ApiErrorDetail {
