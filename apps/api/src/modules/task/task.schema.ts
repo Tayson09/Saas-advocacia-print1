@@ -21,7 +21,7 @@ const optionalUuid = (message: string) =>
 
 const optionalDate = (message: string) =>
   z.iso
-    .date(`${message} deve estar no formato AAAA-MM-DD.`)
+    .date({ error: `${message} deve estar no formato AAAA-MM-DD.` })
     .transform((val) => new Date(`${val}T00:00:00.000Z`))
     .nullable()
     .optional();

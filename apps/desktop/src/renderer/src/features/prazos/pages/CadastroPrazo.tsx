@@ -1,6 +1,7 @@
 import './Prazos.css'
 import { FormEvent, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../auth/context'
 import { ArrowLeft, CalendarClock, Save } from 'lucide-react'
 import AppLayout from '../../../components/layout/AppLayout'
 import Input from '../../../components/ui/Input'
@@ -30,6 +31,7 @@ function messageFor(err: unknown, fallback: string): string {
 function CadastroPrazo(): React.JSX.Element {
   const navigate = useNavigate()
   const toast = useToast()
+  const { user } = useAuth()
 
   const [form, setForm] = useState<PrazoForm>({
     title: '',
@@ -85,7 +87,8 @@ function CadastroPrazo(): React.JSX.Element {
       await createDeadline({
         title: form.title.trim(),
         description: form.description.trim() || undefined,
-        processId: form.processId,
+        officeId: user!.officeId,
+        processId: form.processId || null,
         dueDate: form.dueDate,
         type: form.type as DeadlineType,
         observation: form.observation.trim() || undefined,

@@ -17,7 +17,11 @@ import ClienteDocumentos from './features/clientes/pages/ClienteDocumentos'
 import ProcessosLista from './features/processos/pages/ProcessosLista'
 import CadastroProcesso from './features/processos/pages/CadastroProcesso'
 import CadastroPrazo from './features/prazos/pages/CadastroPrazo'
+import PrazosLista from './features/prazos/pages/PrazosLista'
 import CadastroTarefa from './features/tarefas/pages/CadastroTarefa'
+import TarefasLista from './features/tarefas/pages/TarefasLista'
+import ProcessoDetalhe from './features/processos/pages/ProcessoDetalhe'
+import ClienteProcessos from './features/clientes/pages/ClienteProcessos'
 
 function PrivateRoute({ children }: { children: React.ReactNode }): React.JSX.Element {
   const { isAuthenticated } = useAuth()
@@ -121,6 +125,38 @@ function AppRoutes(): React.JSX.Element {
         element={
           <PrivateRoute>
             <CadastroTarefa />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/prazos"
+        element={
+          <PrivateRoute>
+            <PrazosLista />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/tarefas"
+        element={
+          <PrivateRoute>
+            <TarefasLista />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/processos/:processId"
+        element={
+          <PrivateRoute>
+            <ProcessoDetalhe />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/clientes/:clientId/processos"
+        element={
+          <PrivateRoute>
+            <ClienteProcessos />
           </PrivateRoute>
         }
       />
