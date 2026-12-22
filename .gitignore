@@ -13,7 +13,7 @@ prototipo-nova-tarefa(3).html
 prototipo-novo-prazo.html
 guia_frontend_tarefas_prazos_verum.pdf
 
-apps/api/chartdb_result.json
+docs/chartdb/chartdb_result.json
 
 .idea/
 # cache de ferramentas

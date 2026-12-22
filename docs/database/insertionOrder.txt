@@ -1,8 +1,9 @@
 offices
 users
 clients
-subjects
 processes
+subjects
+deadline
 audit_logs
 client_addresses
 company_clients
@@ -13,5 +14,6 @@ refresh_token
 process_subjects
 documents
 lawyer_secretary_links
+tasks
 _prisma_migrations
 system_setup

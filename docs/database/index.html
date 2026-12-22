@@ -78,7 +78,7 @@
                         <div class="col-md-12">
                             <div class="callout callout-info">
                                 <h4>SchemaSpy Analysis of sistema_advocacia.public</h4>
-                                <p>Generated on Tue Dec 01 18:27 UTC 2026</p>
+                                <p>Generated on Tue Dec 22 15:26 UTC 2026</p>
                             </div>
                         </div>
                     </div>
@@ -94,7 +94,7 @@
                                 <span class="info-box-icon bg-aqua"><i class="fa fa-table"></i></span>
                                 <div class="info-box-content">
                                     <span class="info-box-text">TABLES</span>
-                                    <span class="info-box-number">17</span>
+                                    <span class="info-box-number">19</span>
                                 </div>
                                 <!-- /.info-box-content -->
                             </div>
@@ -118,7 +118,7 @@
                                 <span class="info-box-icon bg-green"><span class="glyphicon glyphicon-list-alt" aria-hidden="true"></span></span>
                                 <div class="info-box-content">
                                     <span class="info-box-text">COLUMNS</span>
-                                    <span class="info-box-number">131</span>
+                                    <span class="info-box-number">161</span>
                                 </div>
                                 <!-- /.info-box-content -->
                             </div>
@@ -130,7 +130,7 @@
                                 <span class="info-box-icon bg-yellow"><i class="ion ion-key"></i></span>
                                 <div class="info-box-content">
                                     <span class="info-box-text">Constraints</span>
-                                    <span class="info-box-number">24</span>
+                                    <span class="info-box-number">35</span>
                                 </div>
                                 <!-- /.info-box-content -->
                             </div>
@@ -219,7 +219,7 @@
                                         <td class="detail" align="right">0</td>
                                         <td class="detail" align="right">0</td>
                                         <td class="detail" align="right">8</td>
-                                        <td class="detail" align="right">26</td>
+                                        <td class="detail" align="right">53</td>
                                         <td class="detail" align="right">Table</td>
                                         <td class="comment detail" style="display: table-cell;"></td>
                                     </tr>
@@ -242,15 +242,6 @@
                                         <td class="comment detail" style="display: table-cell;"><p>Informações complementares dos clientes classificados como pessoas físicas. Armazena dados pessoais que não fazem parte do cadastro básico da tabela clients.</p></td>
                                     </tr>
                                     <tr class="tbl even" valign="top">
-                                        <td class="detail"><a href="tables/processes.html">processes</a></td>
-                                        <td class="detail" align="right">1</td>
-                                        <td class="detail" align="right">4</td>
-                                        <td class="detail" align="right">12</td>
-                                        <td class="detail" align="right">-1</td>
-                                        <td class="detail" align="right">Table</td>
-                                        <td class="comment detail" style="display: table-cell;"><p>Armazena os processos judiciais cadastrados nos escritórios de advocacia. Cada processo está associado a um cliente, a um advogado responsável e a um escritório.</p></td>
-                                    </tr>
-                                    <tr class="tbl even" valign="top">
                                         <td class="detail"><a href="tables/client_addresses.html">client_addresses</a></td>
                                         <td class="detail" align="right">0</td>
                                         <td class="detail" align="right">1</td>
@@ -260,8 +251,17 @@
                                         <td class="comment detail" style="display: table-cell;"><p>Endereços vinculados aos clientes dos escritórios de advocacia. Permite registrar múltiplos endereços para um mesmo cliente e identificar um deles como principal.</p></td>
                                     </tr>
                                     <tr class="tbl even" valign="top">
+                                        <td class="detail"><a href="tables/processes.html">processes</a></td>
+                                        <td class="detail" align="right">3</td>
+                                        <td class="detail" align="right">4</td>
+                                        <td class="detail" align="right">12</td>
+                                        <td class="detail" align="right">-1</td>
+                                        <td class="detail" align="right">Table</td>
+                                        <td class="comment detail" style="display: table-cell;"><p>Armazena os processos judiciais cadastrados nos escritórios de advocacia. Cada processo está associado a um cliente, a um advogado responsável e a um escritório.</p></td>
+                                    </tr>
+                                    <tr class="tbl even" valign="top">
                                         <td class="detail"><a href="tables/offices.html">offices</a></td>
-                                        <td class="detail" align="right">5</td>
+                                        <td class="detail" align="right">7</td>
                                         <td class="detail" align="right">0</td>
                                         <td class="detail" align="right">6</td>
                                         <td class="detail" align="right">-1</td>
@@ -291,7 +291,7 @@
                                         <td class="detail" align="right">0</td>
                                         <td class="detail" align="right">2</td>
                                         <td class="detail" align="right">2</td>
-                                        <td class="detail" align="right">90</td>
+                                        <td class="detail" align="right">-1</td>
                                         <td class="detail" align="right">Table</td>
                                         <td class="comment detail" style="display: table-cell;"><p>Tabela associativa que estabelece o relacionamento entre processos jurídicos e assuntos cadastrados nos escritórios. Permite associar múltiplos assuntos a um processo e um mesmo assunto a diferentes processos.</p></td>
                                     </tr>
@@ -314,6 +314,24 @@
                                         <td class="comment detail" style="display: table-cell;"><p>Cadastro de documentos associados aos clientes dos escritórios de advocacia. Armazena metadados dos arquivos, informações de armazenamento, integridade e controle de exclusão lógica.</p></td>
                                     </tr>
                                     <tr class="tbl even" valign="top">
+                                        <td class="detail"><a href="tables/tasks.html">tasks</a></td>
+                                        <td class="detail" align="right">0</td>
+                                        <td class="detail" align="right">6</td>
+                                        <td class="detail" align="right">15</td>
+                                        <td class="detail" align="right">-1</td>
+                                        <td class="detail" align="right">Table</td>
+                                        <td class="comment detail" style="display: table-cell;"><p>Tarefas e atividades cadastradas pelos usuários dos escritórios de advocacia. Permite organizar, atribuir responsáveis, definir prioridades e acompanhar a execução de atividades, podendo vinculá-las a prazos, processos ou clientes.</p></td>
+                                    </tr>
+                                    <tr class="tbl even" valign="top">
+                                        <td class="detail"><a href="tables/deadline.html">deadline</a></td>
+                                        <td class="detail" align="right">1</td>
+                                        <td class="detail" align="right">5</td>
+                                        <td class="detail" align="right">15</td>
+                                        <td class="detail" align="right">-1</td>
+                                        <td class="detail" align="right">Table</td>
+                                        <td class="comment detail" style="display: table-cell;"><p>Prazos e compromissos cadastrados pelos usuários dos escritórios de advocacia. Permite registrar obrigações, definir datas limite, atribuir responsáveis e acompanhar seu cumprimento, podendo vinculá-los a processos ou clientes e associar tarefas relacionadas à sua execução.</p></td>
+                                    </tr>
+                                    <tr class="tbl even" valign="top">
                                         <td class="detail"><a href="tables/system_setup.html">system_setup</a></td>
                                         <td class="detail" align="right">0</td>
                                         <td class="detail" align="right">0</td>
@@ -333,7 +351,7 @@
                                     </tr>
                                     <tr class="tbl even" valign="top">
                                         <td class="detail"><a href="tables/users.html">users</a></td>
-                                        <td class="detail" align="right">12</td>
+                                        <td class="detail" align="right">16</td>
                                         <td class="detail" align="right">1</td>
                                         <td class="detail" align="right">10</td>
                                         <td class="detail" align="right">-1</td>
@@ -351,7 +369,7 @@
                                     </tr>
                                     <tr class="tbl even" valign="top">
                                         <td class="detail"><a href="tables/clients.html">clients</a></td>
-                                        <td class="detail" align="right">5</td>
+                                        <td class="detail" align="right">7</td>
                                         <td class="detail" align="right">3</td>
                                         <td class="detail" align="right">11</td>
                                         <td class="detail" align="right">-1</td>

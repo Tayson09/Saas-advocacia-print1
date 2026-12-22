@@ -141,6 +141,11 @@
                                                 <td class="constraint detail"><span title='Cascade on delete:&#10;Deletion of parent deletes child'>C</span></td>
                                             </tr>
                                             <tr>
+                                                <td title="deadline.client_id references clients.id via deadline_client_id_fkey"><a href='deadline.html'>deadline</a><span class='relatedKey'>.client_id</span></td>
+                                                <td class="constraint detail">deadline_client_id_fkey</td>
+                                                <td class="constraint detail"><span title='Null on delete:&#10;Foreign key to parent set to NULL when parent deleted'>N</span></td>
+                                            </tr>
+                                            <tr>
                                                 <td title="documents.client_id references clients.id via documents_client_id_fkey"><a href='documents.html'>documents</a><span class='relatedKey'>.client_id</span></td>
                                                 <td class="constraint detail">documents_client_id_fkey</td>
                                                 <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
@@ -154,6 +159,11 @@
                                                 <td title="processes.client_id references clients.id via processes_client_id_fkey"><a href='processes.html'>processes</a><span class='relatedKey'>.client_id</span></td>
                                                 <td class="constraint detail">processes_client_id_fkey</td>
                                                 <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td title="tasks.client_id references clients.id via tasks_client_id_fkey"><a href='tasks.html'>tasks</a><span class='relatedKey'>.client_id</span></td>
+                                                <td class="constraint detail">tasks_client_id_fkey</td>
+                                                <td class="constraint detail"><span title='Null on delete:&#10;Foreign key to parent set to NULL when parent deleted'>N</span></td>
                                             </tr>
                                         </table>
                                     </td>
@@ -419,34 +429,38 @@
                                 <div class="tab-content no-padding">
                                     <div class="chart tab-pane active" id="oneDegreeImg-chart" style="position: relative; overflow-x:auto;">
                                         <map id="oneDegreeRelationshipsDiagram" name="oneDegreeRelationshipsDiagram">
-<area shape="rect" id="node1" href="client_addresses.html" target="_top" title="client_addresses" alt="" coords="1111,228,1357,375">
-<area shape="rect" id="node2" href="clients.html" target="_top" title="clients" alt="" coords="604,361,1056,753">
-<area shape="rect" id="node3" href="users.html" target="_top" title="users" alt="" coords="213,621,560,797">
-<area shape="rect" id="node4" href="offices.html" target="_top" title="offices" alt="" coords="5,575,169,721">
-<area shape="rect" id="node5" href="company_clients.html" target="_top" title="company_clients" alt="" coords="1100,392,1368,509">
-<area shape="rect" id="node6" href="documents.html" target="_top" title="documents" alt="" coords="1135,5,1333,211">
-<area shape="rect" id="node7" href="individual_clients.html" target="_top" title="individual_clients" alt="" coords="1107,527,1361,644">
-<area shape="rect" id="node8" href="processes.html" target="_top" title="processes" alt="" coords="1103,661,1365,925">
+<area shape="rect" id="node1" href="client_addresses.html" target="_top" title="client_addresses" alt="" coords="1111,468,1357,615">
+<area shape="rect" id="node2" href="clients.html" target="_top" title="clients" alt="" coords="604,488,1056,880">
+<area shape="rect" id="node3" href="users.html" target="_top" title="users" alt="" coords="213,357,560,533">
+<area shape="rect" id="node4" href="offices.html" target="_top" title="offices" alt="" coords="5,465,169,612">
+<area shape="rect" id="node5" href="company_clients.html" target="_top" title="company_clients" alt="" coords="1100,632,1368,749">
+<area shape="rect" id="node6" href="deadline.html" target="_top" title="deadline" alt="" coords="1412,213,1604,536">
+<area shape="rect" id="node7" href="processes.html" target="_top" title="processes" alt="" coords="1103,937,1365,1201">
+<area shape="rect" id="node8" href="documents.html" target="_top" title="documents" alt="" coords="1135,173,1333,379">
+<area shape="rect" id="node9" href="individual_clients.html" target="_top" title="individual_clients" alt="" coords="1107,767,1361,884">
+<area shape="rect" id="node10" href="tasks.html" target="_top" title="tasks" alt="" coords="1648,5,1840,328">
 </map>
                                         <a name='diagram'><img id="oneDegreeImg" src="../diagrams/tables/clients.1degree.png" usemap="#oneDegreeRelationshipsDiagram" class="diagram" border="0" align="left"></a>
                                     </div>
                                     <div class="chart tab-pane " id="twodegreesDegreeImg-chart" style="position: relative; overflow-x:auto;">
                                         <map id="twoDegreesRelationshipsDiagram" name="twoDegreesRelationshipsDiagram">
-<area shape="rect" id="node1" href="audit_logs.html" target="_top" title="audit_logs" alt="" coords="541,859,724,947">
-<area shape="rect" id="node2" href="users.html" target="_top" title="users" alt="" coords="212,809,348,897">
-<area shape="rect" id="node5" href="offices.html" target="_top" title="offices" alt="" coords="5,809,153,897">
-<area shape="rect" id="node3" href="client_addresses.html" target="_top" title="client_addresses" alt="" coords="913,111,1160,257">
-<area shape="rect" id="node4" href="clients.html" target="_top" title="clients" alt="" coords="407,133,859,525">
-<area shape="rect" id="node6" href="company_clients.html" target="_top" title="company_clients" alt="" coords="903,275,1171,392">
-<area shape="rect" id="node7" href="documents.html" target="_top" title="documents" alt="" coords="941,5,1132,93">
-<area shape="rect" id="node8" href="individual_clients.html" target="_top" title="individual_clients" alt="" coords="910,409,1163,527">
-<area shape="rect" id="node9" href="lawyer_secretary_links.html" target="_top" title="lawyer_secretary_links" alt="" coords="481,964,785,1052">
-<area shape="rect" id="node10" href="password_reset_tokens.html" target="_top" title="password_reset_tokens" alt="" coords="477,543,788,631">
-<area shape="rect" id="node11" href="password_setup_tokens.html" target="_top" title="password_setup_tokens" alt="" coords="475,648,791,736">
-<area shape="rect" id="node12" href="process_subjects.html" target="_top" title="process_subjects" alt="" coords="1215,1080,1464,1168">
-<area shape="rect" id="node13" href="processes.html" target="_top" title="processes" alt="" coords="946,1043,1127,1131">
-<area shape="rect" id="node14" href="subjects.html" target="_top" title="subjects" alt="" coords="197,1157,363,1245">
-<area shape="rect" id="node15" href="refresh_token.html" target="_top" title="refresh_token" alt="" coords="523,753,742,841">
+<area shape="rect" id="node1" href="audit_logs.html" target="_top" title="audit_logs" alt="" coords="541,184,724,272">
+<area shape="rect" id="node2" href="users.html" target="_top" title="users" alt="" coords="212,525,348,613">
+<area shape="rect" id="node5" href="offices.html" target="_top" title="offices" alt="" coords="5,525,153,613">
+<area shape="rect" id="node3" href="client_addresses.html" target="_top" title="client_addresses" alt="" coords="913,640,1160,786">
+<area shape="rect" id="node4" href="clients.html" target="_top" title="clients" alt="" coords="407,814,859,1206">
+<area shape="rect" id="node6" href="company_clients.html" target="_top" title="company_clients" alt="" coords="903,804,1171,921">
+<area shape="rect" id="node7" href="deadline.html" target="_top" title="deadline" alt="" coords="1255,546,1423,634">
+<area shape="rect" id="node8" href="processes.html" target="_top" title="processes" alt="" coords="946,446,1127,534">
+<area shape="rect" id="node9" href="documents.html" target="_top" title="documents" alt="" coords="941,1154,1132,1242">
+<area shape="rect" id="node10" href="individual_clients.html" target="_top" title="individual_clients" alt="" coords="910,938,1163,1056">
+<area shape="rect" id="node11" href="lawyer_secretary_links.html" target="_top" title="lawyer_secretary_links" alt="" coords="481,289,785,377">
+<area shape="rect" id="node12" href="password_reset_tokens.html" target="_top" title="password_reset_tokens" alt="" coords="477,394,788,482">
+<area shape="rect" id="node13" href="password_setup_tokens.html" target="_top" title="password_setup_tokens" alt="" coords="475,604,791,692">
+<area shape="rect" id="node14" href="process_subjects.html" target="_top" title="process_subjects" alt="" coords="1215,226,1464,314">
+<area shape="rect" id="node15" href="subjects.html" target="_top" title="subjects" alt="" coords="197,74,363,162">
+<area shape="rect" id="node16" href="refresh_token.html" target="_top" title="refresh_token" alt="" coords="523,709,742,797">
+<area shape="rect" id="node17" href="tasks.html" target="_top" title="tasks" alt="" coords="1508,782,1644,870">
 </map>
                                         <a name='diagram'><img id="twodegreesDegreeImg" src="../diagrams/tables/clients.2degrees.png" usemap="#twoDegreesRelationshipsDiagram" class="diagram" border="0" align="left"></a>
                                     </div>

@@ -1,5 +1,6 @@
 system_setup
 _prisma_migrations
+tasks
 lawyer_secretary_links
 documents
 process_subjects
@@ -10,8 +11,9 @@ individual_clients
 company_clients
 client_addresses
 audit_logs
-processes
+deadline
 subjects
+processes
 clients
 users
 offices

@@ -1,0 +1,23 @@
+{
+  "name": "verum",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SaaS de gestão jurídica para escritórios de advocacia.",
+  "scripts": {
+    "infra:up": "docker compose --env-file .env -f infrastructure/docker-compose.yml up -d",
+    "infra:down": "docker compose --env-file .env -f infrastructure/docker-compose.yml down",
+    "infra:logs": "docker compose --env-file .env -f infrastructure/docker-compose.yml logs -f",
+
+    "db:up": "docker compose --env-file .env -f infrastructure/docker-compose.yml up -d postgres",
+    "db:stop": "docker compose --env-file .env -f infrastructure/docker-compose.yml stop postgres",
+    "db:logs": "docker compose --env-file .env -f infrastructure/docker-compose.yml logs -f postgres",
+
+    "docs:arch:up": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs up -d plantuml structurizr",
+    "docs:arch:stop": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs stop plantuml structurizr",
+
+    "docs:chartdb:up": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs up -d chartdb",
+    "docs:chartdb:stop": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs stop chartdb",
+
+    "docs:schemaspy:generate": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs run --rm schemaspy"
+  }
+}

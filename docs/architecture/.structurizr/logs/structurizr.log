@@ -1,67 +1,29 @@
-2026-12-21T12:42:11.356Z  INFO 1 --- [main] com.structurizr.server.Local             : ***********************************************************************************
-2026-12-21T12:42:11.359Z  INFO 1 --- [main] com.structurizr.server.Local             :   _____ _                   _              _          
-2026-12-21T12:42:11.361Z  INFO 1 --- [main] com.structurizr.server.Local             :  / ____| |                 | |            (_)         
-2026-12-21T12:42:11.362Z  INFO 1 --- [main] com.structurizr.server.Local             : | (___ | |_ _ __ _   _  ___| |_ _   _ _ __ _ _____ __ 
-2026-12-21T12:42:11.363Z  INFO 1 --- [main] com.structurizr.server.Local             :  \___ \| __| '__| | | |/ __| __| | | | '__| |_  / '__|
-2026-12-21T12:42:11.364Z  INFO 1 --- [main] com.structurizr.server.Local             :  ____) | |_| |  | |_| | (__| |_| |_| | |  | |/ /| |   
-2026-12-21T12:42:11.365Z  INFO 1 --- [main] com.structurizr.server.Local             : |_____/ \__|_|   \__,_|\___|\__|\__,_|_|  |_/___|_|   
-2026-12-21T12:42:11.367Z  INFO 1 --- [main] com.structurizr.server.Local             :                                                       
-2026-12-21T12:42:11.369Z  INFO 1 --- [main] com.structurizr.server.Local             : Local v2026.10.26
-2026-12-21T12:42:11.370Z  INFO 1 --- [main] com.structurizr.server.Local             : ***********************************************************************************
-2026-12-21T12:42:11.372Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.authentication: none
-2026-12-21T12:42:11.374Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.autorefreshinterval: 0
-2026-12-21T12:42:11.376Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.autosaveinterval: 5000
-2026-12-21T12:42:11.379Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.cache: none
-2026-12-21T12:42:11.381Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.data: file
-2026-12-21T12:42:11.383Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.datadirectory: /usr/local/structurizr
-2026-12-21T12:42:11.385Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.debug: false
-2026-12-21T12:42:11.387Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.editable: true
-2026-12-21T12:42:11.388Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.logging.filename: /usr/local/structurizr/.structurizr/logs/structurizr.log
-2026-12-21T12:42:11.390Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.network.timeout: 60000
-2026-12-21T12:42:11.392Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.network.urls.allowed: .*
-2026-12-21T12:42:11.393Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.search: lucene
-2026-12-21T12:42:11.395Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.themes: /usr/local/structurizr/themes/
-2026-12-21T12:42:11.396Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.workspace.maxsize: 1MB
-2026-12-21T12:42:11.397Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.workspace.threads: 10
-2026-12-21T12:42:11.398Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.workspaces: 1
-2026-12-21T12:42:11.399Z  INFO 1 --- [main] com.structurizr.server.Local             : ***********************************************************************************
-2026-12-21T12:42:11.400Z  INFO 1 --- [main] com.structurizr.server.Local             : Themes:
-2026-12-21T12:42:11.401Z  INFO 1 --- [main] com.structurizr.server.Local             : ***********************************************************************************
-2026-12-21T12:42:21.031Z  WARN 1 --- [pool-4-thread-1] c.s.server.web.search.SearchIndexer      : Error indexing workspace with ID 1
-
-com.structurizr.server.component.workspace.WorkspaceComponentException: com.structurizr.dsl.StructurizrDslParserException: Please define a view/viewset property named plantuml.url to specify your PlantUML server at line 70 of /usr/local/structurizr/workspace.dsl: plantuml codigo-pedido-service.puml
-	at com.structurizr.server.component.workspace.LocalFileSystemWorkspaceAdapter.loadWorkspace(LocalFileSystemWorkspaceAdapter.java:70) ~[!/:2026.10.26]
-	at com.structurizr.server.component.workspace.LocalFileSystemWorkspaceAdapter.getWorkspace(LocalFileSystemWorkspaceAdapter.java:151) ~[!/:2026.10.26]
-	at com.structurizr.server.component.workspace.WorkspaceComponentImpl.getWorkspace(WorkspaceComponentImpl.java:206) ~[!/:2026.10.26]
-	at com.structurizr.server.web.search.SearchIndexer.lambda$rebuildSearchIndex$0(SearchIndexer.java:52) ~[!/:2026.10.26]
-	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source) ~[na:na]
-	at java.base/java.util.concurrent.FutureTask.run(Unknown Source) ~[na:na]
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source) ~[na:na]
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source) ~[na:na]
-	at java.base/java.lang.Thread.run(Unknown Source) ~[na:na]
-Caused by: com.structurizr.dsl.StructurizrDslParserException: Please define a view/viewset property named plantuml.url to specify your PlantUML server at line 70 of /usr/local/structurizr/workspace.dsl: plantuml codigo-pedido-service.puml
-	at com.structurizr.dsl.StructurizrDslParser.parse(StructurizrDslParser.java:1369) ~[structurizr-dsl-6.2.4.jar!/:6.2.4]
-	at com.structurizr.dsl.StructurizrDslParser.parse(StructurizrDslParser.java:188) ~[structurizr-dsl-6.2.4.jar!/:6.2.4]
-	at com.structurizr.server.component.workspace.LocalFileSystemWorkspaceAdapter.loadWorkspaceFromDsl(LocalFileSystemWorkspaceAdapter.java:113) ~[!/:2026.10.26]
-	at com.structurizr.server.component.workspace.LocalFileSystemWorkspaceAdapter.loadWorkspace(LocalFileSystemWorkspaceAdapter.java:68) ~[!/:2026.10.26]
-	... 8 common frames omitted
-
-2026-12-21T12:42:37.793Z ERROR 1 --- [http-nio-8080-exec-8] c.s.s.w.a.AbstractWorkspaceApiController : com.structurizr.server.component.workspace.WorkspaceComponentException: com.structurizr.dsl.StructurizrDslParserException: Please define a view/viewset property named plantuml.url to specify your PlantUML server at line 70 of /usr/local/structurizr/workspace.dsl: plantuml codigo-pedido-service.puml
-2026-12-21T12:44:56.034Z  WARN 1 --- [http-nio-8080-exec-9] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:44:56.567Z  WARN 1 --- [http-nio-8080-exec-6] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:44:56.568Z  WARN 1 --- [http-nio-8080-exec-5] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:44:56.567Z  WARN 1 --- [http-nio-8080-exec-4] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:44:56.567Z  WARN 1 --- [http-nio-8080-exec-8] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:44:56.569Z  WARN 1 --- [http-nio-8080-exec-7] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:44:56.572Z  WARN 1 --- [http-nio-8080-exec-2] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:44:56.650Z  WARN 1 --- [http-nio-8080-exec-3] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:44:56.651Z  WARN 1 --- [http-nio-8080-exec-10] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:45:01.579Z  WARN 1 --- [http-nio-8080-exec-9] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:45:01.612Z  WARN 1 --- [http-nio-8080-exec-9] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:45:44.688Z  WARN 1 --- [http-nio-8080-exec-5] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:45:44.736Z  WARN 1 --- [http-nio-8080-exec-5] com.structurizr.view.Configuration       : The Structurizr cloud service will reach its End of Life (EOL) on 30 September 2026 and this theme will not be available: https://static.structurizr.com/themes/default/theme.json
-2026-12-21T12:59:27.911Z ERROR 1 --- [http-nio-8080-exec-9] c.s.s.w.w.a.DiagramViewerController      : com.structurizr.dsl.StructurizrDslParserException: The element "processService" does not exist at line 79 of /usr/local/structurizr/workspace.dsl: image processService "Sequencia_Process_Create" {
-2026-12-21T12:59:30.551Z ERROR 1 --- [http-nio-8080-exec-6] c.s.s.w.w.a.DiagramViewerController      : com.structurizr.dsl.StructurizrDslParserException: The element "processService" does not exist at line 79 of /usr/local/structurizr/workspace.dsl: image processService "Sequencia_Process_Create" {
-2026-12-21T13:52:10.535Z  INFO 1 --- [SpringApplicationShutdownHook] com.structurizr.server.AbstractServer    : ********************************************************
-2026-12-21T13:52:10.538Z  INFO 1 --- [SpringApplicationShutdownHook] com.structurizr.server.AbstractServer    :  Stopping Structurizr
-2026-12-21T13:52:10.539Z  INFO 1 --- [SpringApplicationShutdownHook] com.structurizr.server.AbstractServer    : ********************************************************
+2026-12-22T14:35:59.962Z  INFO 1 --- [main] com.structurizr.server.Local             : ***********************************************************************************
+2026-12-22T14:35:59.983Z  INFO 1 --- [main] com.structurizr.server.Local             :   _____ _                   _              _          
+2026-12-22T14:35:59.985Z  INFO 1 --- [main] com.structurizr.server.Local             :  / ____| |                 | |            (_)         
+2026-12-22T14:35:59.986Z  INFO 1 --- [main] com.structurizr.server.Local             : | (___ | |_ _ __ _   _  ___| |_ _   _ _ __ _ _____ __ 
+2026-12-22T14:35:59.988Z  INFO 1 --- [main] com.structurizr.server.Local             :  \___ \| __| '__| | | |/ __| __| | | | '__| |_  / '__|
+2026-12-22T14:35:59.989Z  INFO 1 --- [main] com.structurizr.server.Local             :  ____) | |_| |  | |_| | (__| |_| |_| | |  | |/ /| |   
+2026-12-22T14:35:59.990Z  INFO 1 --- [main] com.structurizr.server.Local             : |_____/ \__|_|   \__,_|\___|\__|\__,_|_|  |_/___|_|   
+2026-12-22T14:35:59.992Z  INFO 1 --- [main] com.structurizr.server.Local             :                                                       
+2026-12-22T14:35:59.994Z  INFO 1 --- [main] com.structurizr.server.Local             : Local v2026.10.26
+2026-12-22T14:35:59.995Z  INFO 1 --- [main] com.structurizr.server.Local             : ***********************************************************************************
+2026-12-22T14:35:59.997Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.authentication: none
+2026-12-22T14:35:59.999Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.autorefreshinterval: 0
+2026-12-22T14:36:00.000Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.autosaveinterval: 5000
+2026-12-22T14:36:00.001Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.cache: none
+2026-12-22T14:36:00.002Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.data: file
+2026-12-22T14:36:00.005Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.datadirectory: /usr/local/structurizr
+2026-12-22T14:36:00.010Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.debug: false
+2026-12-22T14:36:00.012Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.editable: true
+2026-12-22T14:36:00.014Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.logging.filename: /usr/local/structurizr/.structurizr/logs/structurizr.log
+2026-12-22T14:36:00.016Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.network.timeout: 60000
+2026-12-22T14:36:00.018Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.network.urls.allowed: .*
+2026-12-22T14:36:00.019Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.search: lucene
+2026-12-22T14:36:00.021Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.themes: /usr/local/structurizr/themes/
+2026-12-22T14:36:00.022Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.workspace.maxsize: 1MB
+2026-12-22T14:36:00.024Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.workspace.threads: 10
+2026-12-22T14:36:00.025Z  INFO 1 --- [main] com.structurizr.server.Local             :  - structurizr.workspaces: 1
+2026-12-22T14:36:00.026Z  INFO 1 --- [main] com.structurizr.server.Local             : ***********************************************************************************
+2026-12-22T14:36:00.027Z  INFO 1 --- [main] com.structurizr.server.Local             : Themes:
+2026-12-22T14:36:00.028Z  INFO 1 --- [main] com.structurizr.server.Local             : ***********************************************************************************

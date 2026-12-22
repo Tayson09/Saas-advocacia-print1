@@ -10,17 +10,16 @@
     "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
+
     "db:generate": "prisma generate",
     "db:create": "prisma migrate dev",
     "db:create:only": "prisma migrate dev --create-only",
-    "db:studio": "prisma studio",
+    "db:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
     "db:reset": "tsx --env-file=.env prisma/reset.ts",
-    "db:psql": "tsx --env-file=.env src/config/psql.ts",
-    "docs:arch:up": "docker compose -f ../../infrastructure/docker-compose.yml --env-file ../../.env --profile docs up -d plantuml structurizr",
-    "docs:arch:down": "docker compose -f ../../infrastructure/docker-compose.yml --env-file ../../.env --profile docs stop plantuml structurizr",
-    "docs:arch:restart": "docker compose -f ../../infrastructure/docker-compose.yml --env-file ../../.env --profile docs restart plantuml structurizr",
-    "docs:arch:logs": "docker compose -f ../../infrastructure/docker-compose.yml --env-file ../../.env --profile docs logs -f plantuml structurizr",
-    "docs:arch:rm": "docker compose -f ../../infrastructure/docker-compose.yml --env-file ../../.env --profile docs rm -sf plantuml structurizr"
+    "db:studio": "prisma studio",
+
+    "db:psql": "tsx --env-file=.env src/config/psql.ts"
   },
   "keywords": [],
   "author": "",

@@ -3,7 +3,7 @@
   "description" : "Arquitetura C4 do sistema de gestão para escritórios de advocacia",
   "documentation" : { },
   "id" : 1,
-  "lastModifiedDate" : "2026-12-21T13:42:41Z",
+  "lastModifiedDate" : "2026-12-22T14:36:37Z",
   "model" : {
     "people" : [ {
       "description" : "Gerencia o escritório, usuários e vínculos",

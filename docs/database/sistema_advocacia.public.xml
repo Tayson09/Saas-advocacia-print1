@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <database name="sistema_advocacia" schema="public" type="PostgreSQL - 17.11">
    <tables>
-      <table name="_prisma_migrations" numRows="26" remarks="" schema="public" type="TABLE">
+      <table name="_prisma_migrations" numRows="53" remarks="" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="" size="36" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="checksum" nullable="false" remarks="" size="64" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="6" id="2" name="finished_at" nullable="true" remarks="" size="35" type="timestamptz" typeCode="93"/>
@@ -59,9 +59,11 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do cliente, armazenado no formato UUID." size="2147483647" type="uuid" typeCode="1111">
             <child column="client_id" foreignKey="client_addresses_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="client_addresses"/>
             <child column="client_id" foreignKey="company_clients_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="company_clients"/>
+            <child column="client_id" foreignKey="deadline_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="deadline"/>
             <child column="client_id" foreignKey="documents_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="documents"/>
             <child column="client_id" foreignKey="individual_clients_client_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="individual_clients"/>
             <child column="client_id" foreignKey="processes_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
+            <child column="client_id" foreignKey="tasks_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="tasks"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="office_id" nullable="false" remarks="Identificador do escritório ao qual o cliente está vinculado. Referencia a tabela offices." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="clients_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
@@ -103,6 +105,48 @@
          <primaryKey column="client_id" sequenceNumberInPK="1"/>
          <index name="company_clients_pkey" unique="true">
             <column ascending="true" name="client_id"/>
+         </index>
+      </table>
+      <table name="deadline" remarks="Prazos e compromissos cadastrados pelos usuários dos escritórios de advocacia. Permite registrar obrigações, definir datas limite, atribuir responsáveis e acompanhar seu cumprimento, podendo vinculá-los a processos ou clientes e associar tarefas relacionadas à sua execução." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do prazo, armazenado no formato UUID." size="2147483647" type="uuid" typeCode="1111">
+            <child column="deadline_id" foreignKey="tasks_deadline_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="tasks"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="title" nullable="false" remarks="Título ou nome do prazo." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="description" nullable="true" remarks="Descrição detalhada da obrigação ou do compromisso representado pelo prazo, quando informada." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="due_date" nullable="false" remarks="Data limite para o cumprimento da obrigação ou do compromisso." size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="type" nullable="false" remarks="Tipo do prazo, definido pelo enum DeadlineType." size="2147483647" type="DeadlineType" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="'PENDING'::&quot;DeadlineStatus&quot;" digits="0" id="5" name="status" nullable="false" remarks="Situação atual do prazo, definida pelo enum DeadlineStatus." size="2147483647" type="DeadlineStatus" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="observation" nullable="true" remarks="Observações adicionais sobre o prazo, seu acompanhamento ou cumprimento, quando informadas." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="completed_at" nullable="true" remarks="Data em que o prazo foi efetivamente cumprido. Permanece nula enquanto o prazo não estiver concluído." size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="process_id" nullable="true" remarks="Identificador do processo ao qual o prazo está associado, quando informado. Referencia a tabela processes. Não pode ser preenchido simultaneamente com client_id." size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="deadline_process_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="created_by_id" nullable="false" remarks="Identificador do usuário que cadastrou o prazo. Referencia a tabela users." size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="deadline_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="assigned_to_id" nullable="true" remarks="Identificador do usuário responsável pelo cumprimento do prazo. Referencia a tabela users. Pode permanecer nulo quando não houver responsável atribuído." size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="deadline_assigned_to_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="11" name="created_at" nullable="false" remarks="Data e hora de criação do registro do prazo." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="12" name="updated_at" nullable="false" remarks="Data e hora da última atualização do registro do prazo." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="client_id" nullable="true" remarks="Identificador do cliente ao qual o prazo está associado diretamente, quando informado. Referencia a tabela clients. Não pode ser preenchido simultaneamente com process_id." size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="deadline_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="14" name="office_id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="deadline_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
+         </column>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="deadline_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="deadline_due_date_idx" unique="false">
+            <column ascending="true" name="due_date"/>
+         </index>
+         <index name="deadline_process_id_idx" unique="false">
+            <column ascending="true" name="process_id"/>
+         </index>
+         <index name="deadline_status_idx" unique="false">
+            <column ascending="true" name="status"/>
          </index>
       </table>
       <table name="documents" remarks="Cadastro de documentos associados aos clientes dos escritórios de advocacia. Armazena metadados dos arquivos, informações de armazenamento, integridade e controle de exclusão lógica." schema="public" type="TABLE">
@@ -191,9 +235,11 @@
       <table name="offices" remarks="Cadastro dos escritórios de advocacia que utilizam o sistema. Cada registro representa um escritório e serve como referência para associar usuários, clientes, documentos, processos e assuntos." schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do escritório, armazenado no formato UUID." size="2147483647" type="uuid" typeCode="1111">
             <child column="office_id" foreignKey="clients_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
+            <child column="office_id" foreignKey="deadline_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="deadline"/>
             <child column="office_id" foreignKey="documents_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="documents"/>
             <child column="office_id" foreignKey="processes_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
             <child column="office_id" foreignKey="subjects_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="subjects"/>
+            <child column="office_id" foreignKey="tasks_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="tasks"/>
             <child column="office_id" foreignKey="users_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cnpj" nullable="false" remarks="CNPJ do escritório, armazenado com 14 caracteres e utilizado como identificador único." size="14" type="varchar" typeCode="12"/>
@@ -249,7 +295,7 @@
             <column ascending="true" name="user_id"/>
          </index>
       </table>
-      <table name="process_subjects" numRows="90" remarks="Tabela associativa que estabelece o relacionamento entre processos jurídicos e assuntos cadastrados nos escritórios. Permite associar múltiplos assuntos a um processo e um mesmo assunto a diferentes processos." schema="public" type="TABLE">
+      <table name="process_subjects" remarks="Tabela associativa que estabelece o relacionamento entre processos jurídicos e assuntos cadastrados nos escritórios. Permite associar múltiplos assuntos a um processo e um mesmo assunto a diferentes processos." schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="process_id" nullable="false" remarks="Identificador do processo associado ao assunto. Chave estrangeira para processes." size="2147483647" type="uuid" typeCode="1111">
             <parent column="id" foreignKey="process_subjects_process_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="processes"/>
          </column>
@@ -265,7 +311,9 @@
       </table>
       <table name="processes" remarks="Armazena os processos judiciais cadastrados nos escritórios de advocacia. Cada processo está associado a um cliente, a um advogado responsável e a um escritório." schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do processo, gerado automaticamente no formato UUID." size="2147483647" type="uuid" typeCode="1111">
+            <child column="process_id" foreignKey="deadline_process_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="deadline"/>
             <child column="process_id" foreignKey="process_subjects_process_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="process_subjects"/>
+            <child column="process_id" foreignKey="tasks_process_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="tasks"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cnj" nullable="false" remarks="Número único de identificação do processo judicial no padrão CNJ, composto por 20 dígitos e armazenado sem pontuação. Sua unicidade é garantida dentro de cada escritório." size="2147483647" type="text" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="status" nullable="false" remarks="Situação atual do processo judicial, definida pelo tipo enumerado process_status." size="2147483647" type="process_status" typeCode="12"/>
@@ -364,11 +412,57 @@
             <column ascending="true" name="id"/>
          </index>
       </table>
+      <table name="tasks" remarks="Tarefas e atividades cadastradas pelos usuários dos escritórios de advocacia. Permite organizar, atribuir responsáveis, definir prioridades e acompanhar a execução de atividades, podendo vinculá-las a prazos, processos ou clientes." schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único da tarefa, armazenado no formato UUID." size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="title" nullable="false" remarks="Título ou nome da tarefa." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="description" nullable="true" remarks="Descrição detalhada da atividade a ser executada, quando informada." size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="'PENDING'::&quot;TaskStatus&quot;" digits="0" id="3" name="status" nullable="false" remarks="Situação atual da tarefa, definida pelo enum TaskStatus." size="2147483647" type="TaskStatus" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="'MEDIUM'::&quot;TaskPriority&quot;" digits="0" id="4" name="priority" nullable="false" remarks="Prioridade de execução da tarefa, definida pelo enum TaskPriority." size="2147483647" type="TaskPriority" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="due_date" nullable="true" remarks="Data limite ou data prevista para a conclusão da tarefa, quando informada." size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="6" name="completed_at" nullable="true" remarks="Data e hora em que a tarefa foi concluída. Permanece nula enquanto a tarefa não estiver concluída." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="office_id" nullable="false" remarks="Identificador do escritório ao qual a tarefa pertence. Referencia a tabela offices." size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="tasks_office_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="offices"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="created_by_id" nullable="false" remarks="Identificador do usuário que cadastrou a tarefa. Referencia a tabela users." size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="tasks_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="assigned_to_id" nullable="true" remarks="Identificador do usuário responsável pela execução da tarefa. Referencia a tabela users. Pode permanecer nulo quando não houver responsável atribuído." size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="tasks_assigned_to_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="users"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="deadline_id" nullable="true" remarks="Identificador do prazo ao qual a tarefa está associada, quando informado. Referencia a tabela deadlines." size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="tasks_deadline_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="deadline"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="process_id" nullable="true" remarks="Identificador do processo ao qual a tarefa está associada, quando informado. Referencia a tabela processes." size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="tasks_process_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="client_id" nullable="true" remarks="Identificador do cliente ao qual a tarefa está associada diretamente, quando informado. Referencia a tabela clients." size="2147483647" type="uuid" typeCode="1111">
+            <parent column="id" foreignKey="tasks_client_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
+         </column>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="3" id="13" name="created_at" nullable="false" remarks="Data e hora de criação do registro da tarefa." size="26" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="14" name="updated_at" nullable="false" remarks="Data e hora da última atualização do registro da tarefa." size="26" type="timestamp" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="tasks_pkey" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="tasks_assigned_to_id_status_idx" unique="false">
+            <column ascending="true" name="assigned_to_id"/>
+            <column ascending="true" name="status"/>
+         </index>
+         <index name="tasks_deadline_id_idx" unique="false">
+            <column ascending="true" name="deadline_id"/>
+         </index>
+         <index name="tasks_office_id_status_idx" unique="false">
+            <column ascending="true" name="office_id"/>
+            <column ascending="true" name="status"/>
+         </index>
+      </table>
       <table name="users" remarks="Armazena os usuários cadastrados nos escritórios de advocacia, incluindo advogados, secretários e administradores. Cada usuário está vinculado a um escritório e possui um papel que determina suas permissões no sistema." schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador único do usuário (UUID)." size="2147483647" type="uuid" typeCode="1111">
             <child column="user_id" foreignKey="audit_logs_user_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="audit_logs"/>
             <child column="created_by_id" foreignKey="clients_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
             <child column="responsible_lawyer_id" foreignKey="clients_responsible_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="clients"/>
+            <child column="assigned_to_id" foreignKey="deadline_assigned_to_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="deadline"/>
+            <child column="created_by_id" foreignKey="deadline_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="deadline"/>
             <child column="uploaded_by_id" foreignKey="documents_uploaded_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="documents"/>
             <child column="canceled_by_id" foreignKey="lawyer_secretary_links_canceled_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="lawyer_secretary_links"/>
             <child column="lawyer_id" foreignKey="lawyer_secretary_links_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="lawyer_secretary_links"/>
@@ -378,6 +472,8 @@
             <child column="created_by_id" foreignKey="processes_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
             <child column="responsible_lawyer_id" foreignKey="processes_responsible_lawyer_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="processes"/>
             <child column="user_id" foreignKey="refresh_token_user_id_fkey" implied="false" onDeleteCascade="true" schema="public" table="refresh_token"/>
+            <child column="assigned_to_id" foreignKey="tasks_assigned_to_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="tasks"/>
+            <child column="created_by_id" foreignKey="tasks_created_by_id_fkey" implied="false" onDeleteCascade="false" schema="public" table="tasks"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="name" nullable="false" remarks="Nome completo do usuário." size="2147483647" type="text" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="email" nullable="false" remarks="Endereço de e-mail do usuário. Deve ser único no sistema." size="2147483647" type="text" typeCode="12"/>

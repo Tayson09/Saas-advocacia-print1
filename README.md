@@ -392,7 +392,7 @@ Para usá-lo novamente, execute `npm run docs:chartdb`.
 
 #### Exportação do esquema para o ChartDB
 
-A importação do esquema PostgreSQL é feita por meio de uma consulta SQL armazenada em `apps/api/chartdb_query.sql`.
+A importação do esquema PostgreSQL é feita por meio de uma consulta SQL armazenada em `docs/chartdb/chartdb_query.sql`.
 
 Para gerar o arquivo JSON utilizado na importação, execute em `apps/api`:
 
@@ -400,7 +400,7 @@ Para gerar o arquivo JSON utilizado na importação, execute em `apps/api`:
 npm run docs:export-chartdb
 ```
 
-O script `apps/api/export-chartdb.ps1` executa a consulta no PostgreSQL e salva o resultado em `apps/api/chartdb_result.json`. Em seguida, utilize o conteúdo desse arquivo na funcionalidade de importação do ChartDB.
+O script `docs/chartdb/export-chartdb.ps1` executa a consulta no PostgreSQL e salva o resultado em `docs/chartdb/chartdb_result.json`. Em seguida, utilize o conteúdo desse arquivo na funcionalidade de importação do ChartDB.
 
 #### Persistência dos diagramas
 
@@ -425,9 +425,9 @@ Para não depender do armazenamento do navegador, exporte o projeto do ChartDB e
 | Caminho                              | Responsabilidade                                                  |
 | ------------------------------------ | ----------------------------------------------------------------- |
 | `docs/database/`                     | Documentação HTML gerada pelo SchemaSpy                           |
-| `apps/api/chartdb_query.sql`         | Consulta SQL utilizada para exportar o esquema                    |
-| `apps/api/export-chartdb.ps1`        | Script PowerShell de exportação                                   |
-| `apps/api/chartdb_result.json`       | Resultado da exportação, para importação no ChartDB (não versionado) |
+| `docs/chartdb/chartdb_query.sql`         | Consulta SQL utilizada para exportar o esquema                    |
+| `docs/chartdb/export-chartdb.ps1`        | Script PowerShell de exportação                                   |
+| `docs/chartdb/chartdb_result.json`       | Resultado da exportação, para importação no ChartDB (não versionado) |
 | `infrastructure/docker-compose.yml`  | Configuração dos contêineres PostgreSQL, SchemaSpy e ChartDB      |
 
 ## Testes
