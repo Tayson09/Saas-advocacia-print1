@@ -26,7 +26,10 @@ export const taskController = {
 
     const result = await TaskService.findAccessibleTasks({ userId, officeId, role});
 
-    return res.status(StatusCodes.OK).json(result);
+    return res.status(StatusCodes.OK).json({
+      results: result.length,
+      data: result,
+    });
   },
 
   async listAllByProcess(req: Request, res: Response) {

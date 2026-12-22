@@ -80,7 +80,9 @@ export const taskRepository = {
       },
       include: taskInclude,
       orderBy: { createdAt: 'desc' },
-    })
+    });
+
+    return tasks;
   },
 
   async findAllByLawyerIds(officeId: string, secretaryId: string, lawyerIds: string[], db: DbClient = defaultDb) {
@@ -101,6 +103,8 @@ export const taskRepository = {
       include: taskInclude,
       orderBy: { createdAt: 'desc'},
     });
+
+    return tasks;
   },
 
   async findAllByProcessId(processId: string, officeId: string, db: DbClient = defaultDb) {
