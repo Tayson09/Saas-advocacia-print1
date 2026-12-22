@@ -3,7 +3,7 @@
   "description" : "Arquitetura C4 do sistema de gestão para escritórios de advocacia",
   "documentation" : { },
   "id" : 1,
-  "lastModifiedDate" : "2026-12-22T14:36:37Z",
+  "lastModifiedDate" : "2026-12-22T16:03:28Z",
   "model" : {
     "people" : [ {
       "description" : "Gerencia o escritório, usuários e vínculos",
@@ -14,17 +14,16 @@
       },
       "relationships" : [ {
         "description" : "Administra o escritório",
-        "destinationId" : "4",
-        "id" : "14",
+        "destinationId" : "6",
+        "id" : "31",
         "sourceId" : "1",
         "tags" : "Relationship"
       }, {
         "description" : "Acessa",
-        "destinationId" : "5",
-        "id" : "17",
+        "destinationId" : "7",
+        "id" : "34",
         "sourceId" : "1",
-        "tags" : "Relationship",
-        "technology" : "HTTPS"
+        "tags" : "Relationship"
       } ],
       "tags" : "Element,Person"
     }, {
@@ -36,17 +35,16 @@
       },
       "relationships" : [ {
         "description" : "Gerencia clientes e processos",
-        "destinationId" : "4",
-        "id" : "15",
+        "destinationId" : "6",
+        "id" : "32",
         "sourceId" : "2",
         "tags" : "Relationship"
       }, {
         "description" : "Acessa",
-        "destinationId" : "5",
-        "id" : "18",
+        "destinationId" : "7",
+        "id" : "35",
         "sourceId" : "2",
-        "tags" : "Relationship",
-        "technology" : "HTTPS"
+        "tags" : "Relationship"
       } ],
       "tags" : "Element,Person"
     }, {
@@ -58,179 +56,612 @@
       },
       "relationships" : [ {
         "description" : "Auxilia no cadastro de processos",
-        "destinationId" : "4",
-        "id" : "16",
+        "destinationId" : "6",
+        "id" : "33",
         "sourceId" : "3",
         "tags" : "Relationship"
       }, {
         "description" : "Acessa",
-        "destinationId" : "5",
-        "id" : "19",
+        "destinationId" : "7",
+        "id" : "36",
         "sourceId" : "3",
-        "tags" : "Relationship",
-        "technology" : "HTTPS"
+        "tags" : "Relationship"
       } ],
       "tags" : "Element,Person"
     } ],
     "softwareSystems" : [ {
+      "description" : "Serviço de armazenamento de arquivos em nuvem, utilizado para armazenar, remover e disponibilizar acesso temporário aos documentos dos clientes.",
+      "documentation" : { },
+      "id" : "4",
+      "name" : "Supabase Storage",
+      "properties" : {
+        "structurizr.dsl.identifier" : "supabase"
+      },
+      "tags" : "Element,Software System,Externo"
+    }, {
+      "description" : "Serviço externo de envio de e-mails, utilizado para entregar mensagens transacionais, como convites de cadastro e links de configuração ou redefinição de senhas.",
+      "documentation" : { },
+      "id" : "5",
+      "name" : "Serviço de E-mail Gmail",
+      "properties" : {
+        "structurizr.dsl.identifier" : "gmail"
+      },
+      "tags" : "Element,Software System,Externo"
+    }, {
       "containers" : [ {
-        "description" : "Interface para administradores, advogados e secretárias",
+        "description" : "Interface gráfica do sistema",
         "documentation" : { },
-        "id" : "5",
-        "name" : "Aplicação Web",
+        "id" : "7",
+        "name" : "Aplicativo Desktop",
         "properties" : {
-          "structurizr.dsl.identifier" : "webapp"
+          "structurizr.dsl.identifier" : "desktop"
         },
         "relationships" : [ {
-          "description" : "Faz chamadas",
-          "destinationId" : "6",
-          "id" : "20",
-          "sourceId" : "5",
+          "description" : "Requisições",
+          "destinationId" : "8",
+          "id" : "37",
+          "sourceId" : "7",
           "tags" : "Relationship",
-          "technology" : "JSON/HTTPS"
+          "technology" : "HTTP/JSON"
         }, {
-          "description" : "Chama",
-          "destinationId" : "7",
-          "id" : "22",
-          "sourceId" : "5",
+          "description" : "Requisições",
+          "destinationId" : "9",
+          "id" : "39",
+          "sourceId" : "7",
           "tags" : "Relationship",
-          "technology" : "JSON/HTTPS"
+          "technology" : "HTTP/JSON"
         } ],
-        "tags" : "Element,Container,WebBrowser",
-        "technology" : "Front-end"
+        "tags" : "Element,Container,Desktop",
+        "technology" : "Electron, React, TypeScript"
       }, {
         "components" : [ {
-          "description" : "Rotas /processes com autenticação e validação",
-          "documentation" : { },
-          "id" : "7",
-          "name" : "process.routes",
-          "properties" : {
-            "structurizr.dsl.identifier" : "processRoutes"
-          },
-          "relationships" : [ {
-            "description" : "Valida entrada com",
-            "destinationId" : "12",
-            "id" : "23",
-            "sourceId" : "7",
-            "tags" : "Relationship"
-          }, {
-            "description" : "Encaminha para",
-            "destinationId" : "8",
-            "id" : "24",
-            "sourceId" : "7",
-            "tags" : "Relationship"
-          } ],
-          "tags" : "Element,Component",
-          "technology" : "Express Router"
-        }, {
-          "description" : "Recebe requisições HTTP e devolve respostas",
-          "documentation" : { },
-          "id" : "8",
-          "name" : "ProcessController",
-          "properties" : {
-            "structurizr.dsl.identifier" : "processController"
-          },
-          "relationships" : [ {
-            "description" : "Delega para",
-            "destinationId" : "9",
-            "id" : "25",
-            "sourceId" : "8",
-            "tags" : "Relationship"
-          } ],
-          "tags" : "Element,Component",
-          "technology" : "Express Controller"
-        }, {
-          "description" : "Regras de negócio de processos e permissões por perfil",
+          "description" : "Configura e inicializa a aplicação Express, registrando os middlewares globais e as rotas da API REST.",
           "documentation" : { },
           "id" : "9",
-          "name" : "ProcessService",
+          "name" : "Aplicação HTTP",
           "properties" : {
-            "structurizr.dsl.identifier" : "processService"
+            "structurizr.dsl.identifier" : "appHttp"
           },
           "relationships" : [ {
-            "description" : "Usa",
-            "destinationId" : "10",
-            "id" : "26",
+            "description" : "Registra o middleware global de tratamento de erros",
+            "destinationId" : "11",
+            "id" : "40",
             "sourceId" : "9",
             "tags" : "Relationship"
           }, {
-            "description" : "Verifica vínculo com",
-            "destinationId" : "11",
-            "id" : "27",
+            "description" : "Disponibiliza a documentação interativa no endpoint api-docs",
+            "destinationId" : "12",
+            "id" : "41",
+            "sourceId" : "9",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Registra e disponibiliza as rotas da API Rest",
+            "destinationId" : "10",
+            "id" : "42",
             "sourceId" : "9",
             "tags" : "Relationship"
           } ],
-          "tags" : "Element,Component",
-          "technology" : "TypeScript Service"
+          "tags" : "Element,Component,Entrada",
+          "technology" : "Node.js, Express, TypeScript"
         }, {
-          "description" : "Acesso aos dados de processos",
+          "description" : "Centraliza e registra as rotas dos módulos, organizando os endpoints e direcionando as requisições.",
           "documentation" : { },
           "id" : "10",
-          "name" : "ProcessRepository",
+          "name" : "Central de Rotas",
           "properties" : {
-            "structurizr.dsl.identifier" : "processRepository"
+            "structurizr.dsl.identifier" : "rotas"
           },
           "relationships" : [ {
-            "description" : "Lê e grava",
-            "destinationId" : "13",
-            "id" : "28",
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "14",
+            "id" : "43",
             "sourceId" : "10",
-            "tags" : "Relationship",
-            "technology" : "Prisma / SQL"
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "15",
+            "id" : "44",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "16",
+            "id" : "45",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "17",
+            "id" : "46",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "18",
+            "id" : "47",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "19",
+            "id" : "48",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "20",
+            "id" : "49",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "21",
+            "id" : "50",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "22",
+            "id" : "51",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "23",
+            "id" : "52",
+            "sourceId" : "10",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Encaminha requisições HTTP",
+            "destinationId" : "24",
+            "id" : "53",
+            "sourceId" : "10",
+            "tags" : "Relationship"
           } ],
-          "tags" : "Element,Component",
-          "technology" : "Prisma"
+          "tags" : "Element,Component,Entrada",
+          "technology" : "Express Router, TypeScript"
         }, {
-          "description" : "Vínculos ativos entre advogados e secretárias",
+          "description" : "Captura erros propagados e padroniza as respostas de erro HTTP da API.",
           "documentation" : { },
           "id" : "11",
-          "name" : "linkRepository",
+          "name" : "Tratamento Global de Erros",
           "properties" : {
-            "structurizr.dsl.identifier" : "linkRepository"
+            "structurizr.dsl.identifier" : "erros"
           },
-          "relationships" : [ {
-            "description" : "Lê",
-            "destinationId" : "13",
-            "id" : "29",
-            "sourceId" : "11",
-            "tags" : "Relationship",
-            "technology" : "Prisma / SQL"
-          } ],
-          "tags" : "Element,Component",
-          "technology" : "Prisma"
+          "tags" : "Element,Component,Middleware",
+          "technology" : "Express Middleware, TypeScript"
         }, {
-          "description" : "Validação de entrada das requisições",
+          "description" : "Disponibiliza a documentação interativa dos endpoints, com a especificação OpenAPI gerada pelo Swagger.",
           "documentation" : { },
           "id" : "12",
-          "name" : "processSchema",
+          "name" : "Documentação da API",
           "properties" : {
-            "structurizr.dsl.identifier" : "processSchema"
+            "structurizr.dsl.identifier" : "swagger"
           },
-          "tags" : "Element,Component",
-          "technology" : "Zod"
+          "tags" : "Element,Component,Documentacao",
+          "technology" : "Swagger/OpenAPI, API Reference Middleware, Express"
+        }, {
+          "description" : "Autenticação, autorização, validação de dados, limitação de requisições e upload de arquivos.",
+          "documentation" : { },
+          "id" : "13",
+          "name" : "Middlewares Compartilhados",
+          "properties" : {
+            "structurizr.dsl.identifier" : "middlewares"
+          },
+          "tags" : "Element,Component,Middleware",
+          "technology" : "Express Middleware, Node.js, TypeScript"
+        }, {
+          "description" : "Gerencia a autenticação de usuários, incluindo login, renovação de sessões e redefinição de senhas.",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "14",
+          "name" : "Auth",
+          "properties" : {
+            "structurizr.dsl.identifier" : "auth"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "54",
+            "sourceId" : "14",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "65",
+            "sourceId" : "14",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Solicita o envio de mensagens para redefinição de senha",
+            "destinationId" : "25",
+            "id" : "76",
+            "sourceId" : "14",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Realizar auditoria",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "15",
+          "name" : "Audit",
+          "properties" : {
+            "structurizr.dsl.identifier" : "audit"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "55",
+            "sourceId" : "15",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "66",
+            "sourceId" : "15",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Gerencia o cadastro, consulta, atualização e exclusão de clientes do escritório, incluindo informações pessoais ou empresariais, dados de contato e endereços.",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "16",
+          "name" : "Clients",
+          "properties" : {
+            "structurizr.dsl.identifier" : "clients"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "56",
+            "sourceId" : "16",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "67",
+            "sourceId" : "16",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Gerencia os vínculos profissionais entre advogados e secretários do escritório, incluindo criação, consulta, encerramento e registro de motivos de cancelamento.",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "17",
+          "name" : "LawyerSecretaryLinks",
+          "properties" : {
+            "structurizr.dsl.identifier" : "links"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "57",
+            "sourceId" : "17",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "68",
+            "sourceId" : "17",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Gerencia o processo de configuração inicial do sistema, incluindo o cadastro do primeiro administrador e o controle do estado de conclusão da configuração do escritório.",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "18",
+          "name" : "Setup",
+          "properties" : {
+            "structurizr.dsl.identifier" : "setup"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "58",
+            "sourceId" : "18",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "69",
+            "sourceId" : "18",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Gerencia o cadastro, consulta, download e exclusão de documentos associados aos clientes do escritório.",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "19",
+          "name" : "Document",
+          "properties" : {
+            "structurizr.dsl.identifier" : "documents"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "59",
+            "sourceId" : "19",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "70",
+            "sourceId" : "19",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Envia e remove documentos e gera URLs temporárias de download",
+            "destinationId" : "26",
+            "id" : "78",
+            "sourceId" : "19",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Gerencia o cadastro, consulta, atualização e acompanhamento dos processos jurídicos do escritório, permitindo associá-los aos respectivos clientes e assuntos jurídicos.",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "20",
+          "name" : "Processes",
+          "properties" : {
+            "structurizr.dsl.identifier" : "processes"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "60",
+            "sourceId" : "20",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "71",
+            "sourceId" : "20",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Gerenciamento de Assuntos Jurídicos",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "21",
+          "name" : "Subjects",
+          "properties" : {
+            "structurizr.dsl.identifier" : "subjects"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "61",
+            "sourceId" : "21",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "72",
+            "sourceId" : "21",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Gerencia o cadastro, consulta, atualização e gerenciamento dos usuários do escritório, incluindo a atribuição de papéis de acesso (ADMIN, LAWYER e SECRETARY).",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "22",
+          "name" : "User",
+          "properties" : {
+            "structurizr.dsl.identifier" : "users"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "62",
+            "sourceId" : "22",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "73",
+            "sourceId" : "22",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Solicita o envio de convites para configuração inicial de senha",
+            "destinationId" : "25",
+            "id" : "77",
+            "sourceId" : "22",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Gerencia o cadastro, consulta, atualização e acompanhamento das tarefas do escritório.",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "23",
+          "name" : "Task",
+          "properties" : {
+            "structurizr.dsl.identifier" : "tasks"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "63",
+            "sourceId" : "23",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "74",
+            "sourceId" : "23",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Gerencia o cadastro, consulta e acompanhamento dos prazos do escritório.",
+          "documentation" : { },
+          "group" : "Módulo de negócios",
+          "id" : "24",
+          "name" : "Deadline",
+          "properties" : {
+            "structurizr.dsl.identifier" : "deadlines"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza",
+            "destinationId" : "13",
+            "id" : "64",
+            "sourceId" : "24",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "75",
+            "sourceId" : "24",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Modulo",
+          "technology" : "Node.js, Express, TypeScript, Prisma"
+        }, {
+          "description" : "Centraliza o envio de e-mails transacionais, incluindo convites e links de configuração ou redefinição de senhas.",
+          "documentation" : { },
+          "id" : "25",
+          "name" : "Serviço de email",
+          "properties" : {
+            "structurizr.dsl.identifier" : "email"
+          },
+          "relationships" : [ {
+            "description" : "Utiliza o cliente de persistência",
+            "destinationId" : "29",
+            "id" : "79",
+            "sourceId" : "25",
+            "tags" : "Relationship"
+          }, {
+            "description" : "Utiliza o servidor SMTP do Gmail para enviar e-mails",
+            "destinationId" : "5",
+            "id" : "86",
+            "sourceId" : "25",
+            "tags" : "Relationship",
+            "technology" : "SMTP"
+          } ],
+          "tags" : "Element,Component,Infra",
+          "technology" : "Node.js, TypeScript, Prisma"
+        }, {
+          "description" : "Abstrai o armazenamento de arquivos: envio, remoção e geração de URLs temporárias de acesso.",
+          "documentation" : { },
+          "id" : "26",
+          "name" : "Storage",
+          "properties" : {
+            "structurizr.dsl.identifier" : "storage"
+          },
+          "relationships" : [ {
+            "description" : "Armazena e disponibiliza arquivos",
+            "destinationId" : "4",
+            "id" : "83",
+            "sourceId" : "26",
+            "tags" : "Relationship",
+            "technology" : "Supabase Storage, Cloud Storage"
+          } ],
+          "tags" : "Element,Component,Infra",
+          "technology" : "Node.js, TypeScript, Prisma"
+        }, {
+          "description" : "Gera, armazena, renova e revoga tokens de autenticação, com controle de sessões e rotação de refresh tokens.",
+          "documentation" : { },
+          "id" : "27",
+          "name" : "Tokens",
+          "properties" : {
+            "structurizr.dsl.identifier" : "tokens"
+          },
+          "relationships" : [ {
+            "description" : "Armazena, consulta e revoga tokens de autenticação",
+            "destinationId" : "29",
+            "id" : "80",
+            "sourceId" : "27",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Infra",
+          "technology" : "Node.js, TypeScript, Prisma"
+        }, {
+          "description" : "Gerencia os dados cadastrais dos escritórios de advocacia (CNPJ, nome e nome fantasia).",
+          "documentation" : { },
+          "id" : "28",
+          "name" : "Office",
+          "properties" : {
+            "structurizr.dsl.identifier" : "office"
+          },
+          "relationships" : [ {
+            "description" : "Realiza operações de cadastro dos dados dos escritórios",
+            "destinationId" : "29",
+            "id" : "81",
+            "sourceId" : "28",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Infra",
+          "technology" : "Node.js, TypeScript, Prisma"
+        }, {
+          "description" : "Interface de acesso ao banco de dados para consultas e operações de persistência.",
+          "documentation" : { },
+          "id" : "29",
+          "name" : "Client Prisma",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prisma"
+          },
+          "relationships" : [ {
+            "description" : "Executa consultas e operações no banco",
+            "destinationId" : "30",
+            "id" : "82",
+            "sourceId" : "29",
+            "tags" : "Relationship"
+          } ],
+          "tags" : "Element,Component,Infra",
+          "technology" : "Prisma ORM"
         } ],
         "description" : "Expõe as funcionalidades via REST/JSON",
         "documentation" : { },
-        "id" : "6",
-        "name" : "API",
+        "id" : "8",
+        "name" : "API Rest",
         "properties" : {
           "structurizr.dsl.identifier" : "api"
         },
         "relationships" : [ {
           "description" : "Lê e grava",
-          "destinationId" : "13",
-          "id" : "21",
-          "sourceId" : "6",
+          "destinationId" : "30",
+          "id" : "38",
+          "sourceId" : "8",
           "tags" : "Relationship",
           "technology" : "Prisma / SQL"
+        }, {
+          "description" : "Armazena e disponibiliza arquivos",
+          "destinationId" : "4",
+          "id" : "84",
+          "linkedRelationshipId" : "83",
+          "sourceId" : "8",
+          "technology" : "Supabase Storage, Cloud Storage"
+        }, {
+          "description" : "Utiliza o servidor SMTP do Gmail para enviar e-mails",
+          "destinationId" : "5",
+          "id" : "87",
+          "linkedRelationshipId" : "86",
+          "sourceId" : "8",
+          "technology" : "SMTP"
         } ],
         "tags" : "Element,Container",
         "technology" : "Node.js, Express, TypeScript"
       }, {
-        "description" : "Armazena escritórios, usuários, clientes, processos e vínculos",
+        "description" : "Armazena persistentemente os dados da aplicação: usuários, escritórios, clientes, processos, documentos e demais informações.",
         "documentation" : { },
-        "id" : "13",
-        "name" : "Banco de Dados",
+        "id" : "30",
+        "name" : "Banco de Dados Relacional",
         "properties" : {
           "structurizr.dsl.identifier" : "banco"
         },
@@ -239,38 +670,419 @@
       } ],
       "description" : "Gerencia clientes, processos, assuntos e vínculos entre advogados e secretárias",
       "documentation" : { },
-      "id" : "4",
+      "id" : "6",
       "name" : "Sistema de Advocacia",
       "properties" : {
         "structurizr.dsl.identifier" : "sistema"
       },
+      "relationships" : [ {
+        "description" : "Armazena e disponibiliza arquivos",
+        "destinationId" : "4",
+        "id" : "85",
+        "linkedRelationshipId" : "83",
+        "sourceId" : "6",
+        "technology" : "Supabase Storage, Cloud Storage"
+      }, {
+        "description" : "Utiliza o servidor SMTP do Gmail para enviar e-mails",
+        "destinationId" : "5",
+        "id" : "88",
+        "linkedRelationshipId" : "86",
+        "sourceId" : "6",
+        "technology" : "SMTP"
+      } ],
       "tags" : "Element,Software System"
     } ]
   },
   "name" : "Verum",
   "properties" : {
-    "structurizr.inspection.error" : "24",
+    "structurizr.inspection.error" : "52",
     "structurizr.inspection.info" : "0",
     "structurizr.inspection.ignore" : "0",
     "structurizr.inspection.warning" : "0"
   },
   "views" : {
+    "componentViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 300,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 500,
+        "vertices" : true
+      },
+      "containerId" : "8",
+      "description" : "Visão de componentes da aplicação API do VERUM",
+      "elements" : [ {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "9",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "10",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "11",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "12",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "13",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "14",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "15",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "16",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "17",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "18",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "19",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "20",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "21",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "22",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "23",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "24",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "25",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "26",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "27",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "28",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "29",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "30",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Componentes",
+      "name" : "Component View: Sistema de Advocacia - API Rest",
+      "order" : 3,
+      "relationships" : [ {
+        "id" : "39"
+      }, {
+        "id" : "40"
+      }, {
+        "id" : "41"
+      }, {
+        "id" : "42"
+      }, {
+        "id" : "43"
+      }, {
+        "id" : "44"
+      }, {
+        "id" : "45"
+      }, {
+        "id" : "46"
+      }, {
+        "id" : "47"
+      }, {
+        "id" : "48"
+      }, {
+        "id" : "49"
+      }, {
+        "id" : "50"
+      }, {
+        "id" : "51"
+      }, {
+        "id" : "52"
+      }, {
+        "id" : "53"
+      }, {
+        "id" : "54"
+      }, {
+        "id" : "55"
+      }, {
+        "id" : "56"
+      }, {
+        "id" : "57"
+      }, {
+        "id" : "58"
+      }, {
+        "id" : "59"
+      }, {
+        "id" : "60"
+      }, {
+        "id" : "61"
+      }, {
+        "id" : "62"
+      }, {
+        "id" : "63"
+      }, {
+        "id" : "64"
+      }, {
+        "id" : "65"
+      }, {
+        "id" : "66"
+      }, {
+        "id" : "67"
+      }, {
+        "id" : "68"
+      }, {
+        "id" : "69"
+      }, {
+        "id" : "70"
+      }, {
+        "id" : "71"
+      }, {
+        "id" : "72"
+      }, {
+        "id" : "73"
+      }, {
+        "id" : "74"
+      }, {
+        "id" : "75"
+      }, {
+        "id" : "76"
+      }, {
+        "id" : "77"
+      }, {
+        "id" : "78"
+      }, {
+        "id" : "79"
+      }, {
+        "id" : "80"
+      }, {
+        "id" : "81"
+      }, {
+        "id" : "82"
+      }, {
+        "id" : "83"
+      }, {
+        "id" : "86"
+      } ],
+      "title" : "[Components] API Rest - VERUM"
+    } ],
     "configuration" : {
       "properties" : {
         "plantuml.url" : "http://localhost:8082"
       },
-      "styles" : { },
+      "styles" : {
+        "elements" : [ {
+          "background" : "#438dd5",
+          "color" : "#ffffff",
+          "tag" : "Container"
+        }, {
+          "shape" : "Cylinder",
+          "tag" : "Database"
+        }, {
+          "shape" : "Window",
+          "tag" : "Desktop"
+        }, {
+          "background" : "#f5f5f5",
+          "color" : "#333333",
+          "tag" : "Documentacao"
+        }, {
+          "background" : "#d5e8d4",
+          "color" : "#000000",
+          "tag" : "Entrada"
+        }, {
+          "background" : "#8b8496",
+          "tag" : "Externo"
+        }, {
+          "background" : "#dae8fc",
+          "color" : "#000000",
+          "tag" : "Infra"
+        }, {
+          "background" : "#76608a",
+          "color" : "#ffffff",
+          "tag" : "Middleware"
+        }, {
+          "background" : "#fff2cc",
+          "color" : "#000000",
+          "tag" : "Modulo"
+        }, {
+          "background" : "#08427b",
+          "color" : "#ffffff",
+          "shape" : "Person",
+          "tag" : "Person"
+        }, {
+          "background" : "#1168bd",
+          "color" : "#ffffff",
+          "tag" : "Software System"
+        } ]
+      },
       "terminology" : { }
     },
+    "containerViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "8",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "30",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalSoftwareSystemBoundariesVisible" : false,
+      "key" : "Conteineres",
+      "name" : "Container View: Sistema de Advocacia",
+      "order" : 2,
+      "relationships" : [ {
+        "id" : "34"
+      }, {
+        "id" : "35"
+      }, {
+        "id" : "36"
+      }, {
+        "id" : "37"
+      }, {
+        "id" : "38"
+      }, {
+        "id" : "84"
+      }, {
+        "id" : "87"
+      } ],
+      "softwareSystemId" : "6"
+    } ],
     "imageViews" : [ {
       "content" : "http://localhost:8082/svg/ZLVDRXit4BuRy3iCT97io79_RelKZM8RXGitDgGKHT3sG2r74krTSaDovIXD7iRe8KY1ddBBiVjY7N9tjJzQopO4QvVppSmtmvaXzS9OfcqQH_jxvbR8X6aMGnWnOyRMQZ5BBLw4Iax5UuHlwXYpP5pT2Rc0EOiCraKp5jukj4ebFrMHqd2t51PDh6u95U7SWbMWnM9fWGkDeHLAxk_jxoManXO8lLZnD49pd6WLeZ4z-Ck9WVuyCUWLWX7v8CCzO0Oc_X6UF_Th-kJ4AK7nTtqrVGt7rVjFvzklOIHGskCW_xxWkVXZq_DrxlXKIQjL5A4cXsfsGp4q7Jw3K2EpED3uTWWQpG44C46JAEbILS4YOUmuT3R5B7eQ_ENwr5FS0UvcFKMz4Y4-HfapouQWvdF2Nl0Xf0Qr-wQ0qRaghEs8ub7Tt_zyCAWo_KzWK5hfZdQ2YJB2Ahr-CE2va9mSovj1A6ygXmTjJ4xjvVg2Tz3RGb-okpLgZuxyuqxqDFNKZCERWSdVwF41bSOUwNpJNSuljpmD2ontbhVSZgFevVhAGmSFSlEWt79jJykWTi5TBDiQfblbmPtV1H-NYUwicDqSMnOSsLr6jcdxpIs6q4x23aX-hWhv3frM4HV0QRZ4c541lrUykrr7CyNNxMuQ-JbiscmQozrTSo6Jr98_kqwmwP1QX5hFq9aW5zKgdHusDLLFJlrxJQl8QuTgxhTS_x4cKAcsNG8kt5BOAQiwPoFTFHzyf9TaiJlQRjvawcFdKPNNof51sXKwKDT7aP2t-SbLUNPhJnXBIsR6T2Yky9BmWut9UaaEwGZbRBrTthdUfgmRohdAO-cHIiSiekF-ZAgBECvJwK_eDii6Rk3CkeS7qaIN1OsybGwMsYKbMOIverXm7k4T0KzEwh0LUU5Ta3fed2JdMjDTey4nfdrs_hUBxrbHkQUAE_5qyz9ecZ2NjYgWxlTibWyJ8dUjXObPHGnb6iElT7HDwDYgyngV_NBngdgz7F_svdnIlK_FJoVdhyUJDyrS5XUSewEJPk82-FQ_hmtn9c41VDSIRTzV0lY-XXcDJbgZ9u2vqXBfsc3ymX-IgOq7sk46sAat1aa0GivHFmhqVLY1z_UsYTRebnUP03X6k61TyBQ7fs0SYvhpqatDSwrx0xgMi4vigyq3MA4MDEmPhB9_PPX6YfB8Lsf15-XYOcJtMcmRS_mQRTQ9s9H-GED1Pf-wxPI5M8klnj7HtfHoG7KlJHfPPhgmsvdTtvEAoYs_qglvTh9S9RzMN1cWJvnzjlwPhluumzW9BOjdsUSO-CpDaOA84mnKBApW2jpH1RJPOYPSxN6asOUIW_EyOJ1JrgguHg78WBCqmOMctmaObtUeWy0jdxxw6RAlKeIAJ06QK0kRVT523PqqFmOGy1sL1j889VLowyhhLtQ_miYZyqu6atqX7u91SWm6wNGih1WFshGtDHg6mZ0guarX0AFvdRkcwP9AIsbAK5kKeVFS8DYCdrBZNlqUEFKFFy2K9h__5WlfwuyuV_0owFLentiz652jBfdRRqiCKdP0iiF3Cqp8LlQF32a8Qd-BmU4XC51atULloQY5tKytsZQV7XU3iS8bC7OvIfGB2jzXc6QVihyL3F3TA015wSWhCZVXKbYMoC6euaOLLd6pceLumtWdDvAn1ZUNU-hB6gDGnGgiIDJGZIrg4vMwoakreHL3AekKQPxT7qKC9Bqg_JObLPslj8dd7GRzVjbr_JwWzzZlbotMxrV1lCg-ngWf0JIaXsuS3zsyTQ5SQKxUw4FkYAvMj5a-OzOb9X49Klpe3L70-VRkxxsW__HZ_Ny0",
       "contentType" : "image/svg+xml",
       "description" : "Controller, service, repository e dependências",
-      "elementId" : "9",
+      "elementId" : "20",
       "key" : "Codigo_Process",
       "name" : "Nível 4 - Código: módulo Process",
-      "order" : 1,
+      "order" : 4,
       "title" : "Nível 4 - Código: módulo Process"
+    } ],
+    "systemContextViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "enterpriseBoundaryVisible" : true,
+      "key" : "Contexto",
+      "name" : "System Context View: Sistema de Advocacia",
+      "order" : 1,
+      "relationships" : [ {
+        "id" : "31"
+      }, {
+        "id" : "32"
+      }, {
+        "id" : "33"
+      }, {
+        "id" : "85"
+      }, {
+        "id" : "88"
+      } ],
+      "softwareSystemId" : "6"
     } ]
   }
 }

@@ -18,6 +18,9 @@
     "docs:chartdb:up": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs up -d chartdb",
     "docs:chartdb:stop": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs stop chartdb",
 
-    "docs:schemaspy:generate": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs run --rm schemaspy"
+    "docs:schemaspy:generate": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs run --rm schemaspy",
+
+    "docs:structurizr:up": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs up -d structurizr",
+    "docs:structurizr:stop": "docker compose --env-file .env -f infrastructure/docker-compose.yml --profile docs stop structurizr"
   }
 }
